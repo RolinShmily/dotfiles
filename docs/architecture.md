@@ -39,10 +39,11 @@ There are no OS-specific package lists hidden inside the CLI or Worker.
 │   ├── code/                    # VS Code settings, custom CSS, artwork
 │   ├── codex/                   # Codex config.toml (no approvals, full-access sandbox)
 │   ├── fastfetch/               # fastfetch JSONC config
+│   ├── nvim/                    # Neovim init.lua + lazy plugin specs (layered on configs/vim/vimrc)
 │   ├── pi/                      # Pi agent AGENTS.md, keybindings, settings
 │   ├── powershell/              # PowerShell profile.ps1
 │   ├── tmux/                    # tmux.conf
-│   ├── vim/                     # vimrc
+│   ├── vim/                     # vimrc (shared baseline for vim and nvim)
 │   ├── yazi/                    # yazi/keymap/theme/package configs & plugins
 │   ├── zellij/                  # config.kdl
 │   └── zsh/                     # zshrc + modular env/omz/git/aliases/tools

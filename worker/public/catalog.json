@@ -126,6 +126,12 @@
           "label": "vim"
         },
         {
+          "id": "pkg:neovim",
+          "source": "apt",
+          "name": "neovim",
+          "label": "neovim"
+        },
+        {
           "id": "pkg:tmux",
           "source": "apt",
           "name": "tmux",
@@ -186,6 +192,10 @@
         {
           "id": "vimrc",
           "label": "vimrc"
+        },
+        {
+          "id": "nvim",
+          "label": "nvim"
         },
         {
           "id": "btop-conf",
@@ -483,6 +493,12 @@
           "label": "vim-enhanced"
         },
         {
+          "id": "pkg:neovim",
+          "source": "dnf",
+          "name": "neovim",
+          "label": "neovim"
+        },
+        {
           "id": "pkg:tmux",
           "source": "dnf",
           "name": "tmux",
@@ -603,6 +619,10 @@
         {
           "id": "vimrc",
           "label": "vimrc"
+        },
+        {
+          "id": "nvim",
+          "label": "nvim"
         },
         {
           "id": "btop-conf",
@@ -828,6 +848,12 @@
           "label": "vim"
         },
         {
+          "id": "scoop:neovim",
+          "source": "scoop",
+          "name": "neovim",
+          "label": "neovim"
+        },
+        {
           "id": "scoop:sox",
           "source": "scoop",
           "name": "sox",
@@ -940,6 +966,10 @@
         {
           "id": "vimrc",
           "label": "vimrc"
+        },
+        {
+          "id": "nvim",
+          "label": "nvim"
         },
         {
           "id": "powershell",

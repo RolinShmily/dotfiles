@@ -26,6 +26,7 @@
     "gh",
     "lazygit",
     "vim",
+    "neovim",
     "tmux",
     "fastfetch",
     "btop"
@@ -60,6 +61,11 @@
       "name": "vimrc",
       "source": "configs/vim/vimrc",
       "target": "~/.vimrc"
+    },
+    {
+      "name": "nvim",
+      "source": "configs/nvim",
+      "target": "~/.config/nvim"
     },
     {
       "name": "btop-conf",

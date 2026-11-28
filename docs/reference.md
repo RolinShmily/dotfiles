@@ -129,6 +129,18 @@ Keys that cannot be expressed portably stay out of these files:
   deployed file instead allow-lists every action (`command(*)`, `read_file(*)`, ...) and enables
   `allowNonWorkspaceAccess`.
 
+#### Editor configs
+
+`configs/vim/vimrc` stays the single source for options, the hand-written palette and keymaps, and is
+deployed to `~/_vimrc` (Windows) or `~/.vimrc`. `configs/nvim/` adds Neovim on top of it: `init.lua`
+sources the deployed vimrc first, then applies Neovim-only overrides and boots `lazy.nvim`
+(`lua/lazysetup.lua`) with specs under `lua/plugins/`. The plugin set is deliberately small
+(lualine, which-key, telescope, gitsigns, mini.pairs); LSP and treesitter wait until the Neovim
+versions on Debian, Fedora and Windows can be pinned together.
+
+Targets: `%LOCALAPPDATA%/nvim` on Windows, `~/.config/nvim` elsewhere. Plugin data lives under
+`stdpath("data")`, so redeploying the config directory only resets `lazy-lock.json`.
+
 ### Script entry
 
 Declared in `scripts` for tools installed via official upstream scripts (for example `herdr-core`, `herdr-app`, `agy`, `tailscale`, and `magpie`):

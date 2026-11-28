@@ -130,6 +130,49 @@ class AgentConfigTests(unittest.TestCase):
         self.assertEqual(codex["sandbox_mode"], "danger-full-access")
 
 
+class NeovimConfigTests(unittest.TestCase):
+    """Neovim ships everywhere, layered on the deployed vimrc."""
+
+    NVIM_TARGETS = {
+        "debian": "~/.config/nvim",
+        "fedora": "~/.config/nvim",
+        "windows": "%LOCALAPPDATA%/nvim",
+    }
+
+    def test_every_profile_installs_neovim_and_deploys_config(self) -> None:
+        for os_name, target in self.NVIM_TARGETS.items():
+            data = manifest.Manifest(REPO_DIR, os_name)
+            packages = data.array("packages") + data.array("scoopPackages")
+            self.assertIn("neovim", packages, os_name)
+
+            entries = {entry.name: entry for entry in data.configs()}
+            self.assertIn("nvim", entries, os_name)
+            self.assertEqual(entries["nvim"].source, "configs/nvim")
+            self.assertEqual(entries["nvim"].targets, [target])
+            vimrc_target = "~/_vimrc" if os_name == "windows" else "~/.vimrc"
+            self.assertEqual(entries["vimrc"].targets, [vimrc_target])
+
+            ids = {cfg["id"] for cfg in catalog.build_catalog(data, manifest.Mirrors())["configs"]}
+            self.assertIn("nvim", ids, os_name)
+
+    def test_nvim_layers_on_top_of_the_deployed_vimrc(self) -> None:
+        root = REPO_DIR / "configs" / "nvim"
+        init = (root / "init.lua").read_text(encoding="utf-8")
+        self.assertIn("~/_vimrc", init)
+        self.assertIn("~/.vimrc", init)
+        self.assertIn("vim.cmd.source(vimrc)", init)
+
+        lazy = (root / "lua" / "lazysetup.lua").read_text(encoding="utf-8")
+        self.assertIn("folke/lazy.nvim", lazy)
+        self.assertIn('{ import = "plugins" }', lazy)
+
+        specs = sorted(path.name for path in (root / "lua" / "plugins").glob("*.lua"))
+        self.assertEqual(specs, ["find.lua", "git.lua", "ui.lua"])
+        for spec in specs:
+            body = (root / "lua" / "plugins" / spec).read_text(encoding="utf-8")
+            self.assertIn("return {", body, spec)
+
+
 class CatalogTests(unittest.TestCase):
     def test_all_profiles_build(self) -> None:
         mirrors = manifest.load_mirrors(REPO_DIR)

@@ -7,7 +7,7 @@
 ## 这是什么
 
 - **一键装软件和字体**：调用系统包管理器（`apt`、`dnf`、`winget`、`scoop`）安装常用工具，并自动部署终端与界面字体（`Maple Mono NF CN`、`Inter`、`Source Han Sans SC`）。
-- **干净地部署配置**：将开箱即用的配置（`zsh`、`powershell`、`vim`、`tmux`、`zellij`、`yazi`、`btop`、`fastfetch`、`code`、`pi`、`claude`、`codex`、`agy`）**复制**到 `$HOME`。覆盖前会自动把旧配置备份到 `~/.dotfiles_backup_*`，部署完成后不依赖原仓库目录。
+- **干净地部署配置**：将开箱即用的配置（`zsh`、`powershell`、`vim`、`tmux`、`zellij`、`yazi`、`btop`、`fastfetch`、`code`、`pi`、`claude`、`codex`、`agy`、`nvim`）**复制**到 `$HOME`。覆盖前会自动把旧配置备份到 `~/.dotfiles_backup_*`，部署完成后不依赖原仓库目录。
 - **按需勾选、支持镜像与代理**：可以全量安装，也可以只选自己要的软件或配置；内置国内镜像预设（`--mirror cn`）与代理支持（`--proxy`）。
 
 ## 环境要求
