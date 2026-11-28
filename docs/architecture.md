@@ -33,8 +33,11 @@ There are no OS-specific package lists hidden inside the CLI or Worker.
 │   ├── windows.json             # Windows (winget + scoop + fonts + configs) manifest
 │   └── mirror.json              # default proxy & named mirror profiles (global, cn)
 ├── configs/                     # tracked application configs deployed by copy
+│   ├── agy/                     # Antigravity CLI settings.json (always-proceed tools, dark)
 │   ├── btop/                    # Linux & Windows configs + Catppuccin theme
+│   ├── claude/                  # Claude Code settings.json (bypassPermissions, dark)
 │   ├── code/                    # VS Code settings, custom CSS, artwork
+│   ├── codex/                   # Codex config.toml (no approvals, full-access sandbox)
 │   ├── fastfetch/               # fastfetch JSONC config
 │   ├── pi/                      # Pi agent AGENTS.md, keybindings, settings
 │   ├── powershell/              # PowerShell profile.ps1

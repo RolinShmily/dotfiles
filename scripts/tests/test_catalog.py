@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import sys
 import unittest
 from contextlib import redirect_stderr
@@ -17,6 +18,12 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from lib import catalog, manifest  # noqa: E402
 
 PROFILES = ("debian", "fedora", "windows")
+
+AGENT_CONFIGS = {
+    "claude": ("configs/claude/settings.json", "~/.claude/settings.json"),
+    "codex": ("configs/codex/config.toml", "~/.codex/config.toml"),
+    "agy": ("configs/agy/settings.json", "~/.gemini/antigravity-cli/settings.json"),
+}
 
 
 class DeploymentEntryTests(unittest.TestCase):
@@ -85,6 +92,42 @@ class ArgumentParsingTests(unittest.TestCase):
         self.assertEqual(args.mirror_github, "https://a,https://b")
         args = self.main.parse_args(["--apps", "none"])
         self.assertEqual(args.apps, "none")
+
+
+class AgentConfigTests(unittest.TestCase):
+    """Windows and Fedora ship the coding-agent configs next to the apps."""
+
+    def test_windows_and_fedora_deploy_agent_configs(self) -> None:
+        for os_name in ("windows", "fedora"):
+            entries = {entry.name: entry for entry in manifest.Manifest(REPO_DIR, os_name).configs()}
+            for name, (source, target) in AGENT_CONFIGS.items():
+                self.assertIn(name, entries, f"{os_name} is missing config {name}")
+                self.assertEqual(entries[name].source, source)
+                self.assertEqual(entries[name].targets, [target])
+                self.assertFalse(entries[name].if_missing, f"{os_name}/{name} must overwrite like pi")
+
+    def test_agent_configs_keep_permissions_open(self) -> None:
+        claude = json.loads(
+            (REPO_DIR / AGENT_CONFIGS["claude"][0]).read_text(encoding="utf-8")
+        )
+        self.assertEqual(claude["permissions"]["defaultMode"], "bypassPermissions")
+        self.assertTrue(claude["skipDangerousModePermissionPrompt"])
+
+        agy = json.loads((REPO_DIR / AGENT_CONFIGS["agy"][0]).read_text(encoding="utf-8"))
+        self.assertEqual(agy["toolPermission"], "always-proceed")
+        self.assertTrue(agy["allowNonWorkspaceAccess"])
+        for action in ("command", "read_file", "write_file", "read_url", "execute_url", "mcp"):
+            self.assertIn(f"{action}(*)", agy["permissions"]["allow"])
+
+        try:
+            import tomllib
+        except ModuleNotFoundError:  # Python < 3.11 in the CI matrix
+            return
+        codex = tomllib.loads(
+            (REPO_DIR / AGENT_CONFIGS["codex"][0]).read_text(encoding="utf-8")
+        )
+        self.assertEqual(codex["approval_policy"], "never")
+        self.assertEqual(codex["sandbox_mode"], "danger-full-access")
 
 
 class CatalogTests(unittest.TestCase):

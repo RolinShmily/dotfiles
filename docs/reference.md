@@ -111,6 +111,24 @@ installed replacement.
 
 Path placeholders expanded at runtime: `~`, `%APPDATA%`, `%LOCALAPPDATA%`, `$SCOOP`, `$PROFILE`.
 
+#### Coding-agent configs
+
+`configs/claude`, `configs/codex`, and `configs/agy` deploy whole user-scope files
+(`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.gemini/antigravity-cli/settings.json`)
+for Windows and Fedora. They follow `pi`: no `ifMissing`, so the repository copy wins and the
+previous file is backed up to `~/.dotfiles_backup_*`.
+
+Keys that cannot be expressed portably stay out of these files:
+
+- Claude Code `permissions.defaultMode` only takes effect from user or managed settings (never from
+  project/local), which is exactly where it is deployed. Project trust (`hasTrustDialogAccepted`)
+  and accepted MCP servers under legacy paths live in `~/.claude.json`, not here.
+- Codex `projects.<path>.trust_level` is per absolute path with no wildcard; the file documents the
+  table you add by hand.
+- Antigravity `trustedWorkspaces` is a list of absolute folders the CLI fills in when it asks; the
+  deployed file instead allow-lists every action (`command(*)`, `read_file(*)`, ...) and enables
+  `allowNonWorkspaceAccess`.
+
 ### Script entry
 
 Declared in `scripts` for tools installed via official upstream scripts (for example `herdr-core`, `herdr-app`, `agy`, `tailscale`, and `magpie`):

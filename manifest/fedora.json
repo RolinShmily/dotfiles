@@ -124,6 +124,21 @@
       "name": "pi",
       "source": "configs/pi",
       "target": "~/.pi/agent"
+    },
+    {
+      "name": "claude",
+      "source": "configs/claude/settings.json",
+      "target": "~/.claude/settings.json"
+    },
+    {
+      "name": "codex",
+      "source": "configs/codex/config.toml",
+      "target": "~/.codex/config.toml"
+    },
+    {
+      "name": "agy",
+      "source": "configs/agy/settings.json",
+      "target": "~/.gemini/antigravity-cli/settings.json"
     }
   ]
 }

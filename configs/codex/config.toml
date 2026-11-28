@@ -1,0 +1,8 @@
+# Full permissions: never pause for approval and never sandbox tool execution.
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+
+# Project trust is per path and has no wildcard. Mark the checkouts you use so
+# Codex stops asking on first open, one table per absolute path:
+# [projects."/home/you/Projects"]
+# trust_level = "trusted"

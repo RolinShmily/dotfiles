@@ -623,6 +623,18 @@
         {
           "id": "pi",
           "label": "pi"
+        },
+        {
+          "id": "claude",
+          "label": "claude"
+        },
+        {
+          "id": "codex",
+          "label": "codex"
+        },
+        {
+          "id": "agy",
+          "label": "agy"
         }
       ],
       "mirrors": {
@@ -964,6 +976,18 @@
         {
           "id": "pi",
           "label": "pi"
+        },
+        {
+          "id": "claude",
+          "label": "claude"
+        },
+        {
+          "id": "codex",
+          "label": "codex"
+        },
+        {
+          "id": "agy",
+          "label": "agy"
         }
       ],
       "mirrors": {
