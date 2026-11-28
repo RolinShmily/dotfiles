@@ -45,7 +45,7 @@ There are no OS-specific package lists hidden inside the CLI or Worker.
 │   ├── vim/                     # vimrc
 │   ├── yazi/                    # yazi/keymap/theme/package configs & plugins
 │   ├── zellij/                  # config.kdl
-│   └── zsh/                     # zshrc + modular env/omz/git/aliases/tools/os/
+│   └── zsh/                     # zshrc + modular env/omz/git/aliases/tools
 ├── worker/                      # Cloudflare Worker endpoint + static /config UI
 │   ├── index.js                 # Worker router (scripts, archives, assets, health)
 │   ├── wrangler.toml            # route binding (dot.srprolin.com/*) & assets config

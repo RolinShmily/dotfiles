@@ -54,40 +54,7 @@ done
 unset _mod _generic_modules
 
 # ------------------------------------------------------------------
-# 3. 动态识别操作系统并加载特供模块
-# ------------------------------------------------------------------
-_detect_os_module() {
-    if [ -d "/data/data/com.termux" ]; then
-        echo "termux"
-    elif [ -f /etc/os-release ]; then
-        if grep -qi "arch" /etc/os-release; then
-            echo "arch"
-        elif grep -qiE "debian|ubuntu" /etc/os-release; then
-            echo "debian"
-        elif grep -qi "fedora" /etc/os-release; then
-            echo "fedora"
-        else
-            echo "arch"
-        fi
-    elif [ -f /etc/arch-release ]; then
-        echo "arch"
-    elif [ -f /etc/debian_version ]; then
-        echo "debian"
-    elif [ -f /etc/fedora-release ]; then
-        echo "fedora"
-    else
-        echo "arch"
-    fi
-}
-
-_CURRENT_OS="$(_detect_os_module)"
-if [ -f "$DOTFILES_CONFIG/zsh/os/${_CURRENT_OS}.zsh" ]; then
-    source "$DOTFILES_CONFIG/zsh/os/${_CURRENT_OS}.zsh"
-fi
-unset _CURRENT_OS _detect_os_module
-
-# ------------------------------------------------------------------
-# 4. 加载单机专属私有配置（不入 Git 仓库，可存放私有 Token/密钥）
+# 3. 加载单机专属私有配置（不入 Git 仓库，可存放私有 Token/密钥）
 #    部署模式下受管目录 ~/.config/srp-dotfiles/zsh 每次都会被整体替换，
 #    私有文件请放在它外面（~/.config/srp-dotfiles/local.zsh 或 ~/.zshrc.local）。
 # ------------------------------------------------------------------
