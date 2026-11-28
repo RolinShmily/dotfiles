@@ -764,6 +764,18 @@ def configure_aria2(manifest: Manifest) -> None:
     ):
         sysinfo.run(["scoop", "config", key, value], check=False)
 
+    # aria2 resolves names with its own c-ares resolver, which times out on hosts
+    # where DNS only answers through the OS resolver (split DNS, TUN/fake-IP VPNs,
+    # Tailscale). Scoop runs aria2 with --no-conf, so ~/.aria2/aria2.conf is ignored;
+    # merge the flag into Scoop's own options instead of replacing them.
+    current = sysinfo.run(
+        ["scoop", "config", "aria2-options"], capture=True, check=False
+    ).stdout or ""
+    options = current.split()
+    if "--async-dns=false" not in options:
+        options.append("--async-dns=false")
+        sysinfo.run(["scoop", "config", "aria2-options", " ".join(options)], check=False)
+
 
 def install_uv_python() -> None:
     if not sysinfo.which("uv"):

@@ -213,6 +213,12 @@ Defined in `manifest/mirror.json`:
   an `http://` mixed port is the safest choice.
 - **Scoop note**: Scoop does not support path-prefix mirrors; when `githubProxy` or `proxy` is set,
   Windows downloads Maple fonts directly instead of through Scoop.
+- **aria2 note**: Scoop runs aria2 with `--no-conf`, so `~/.aria2/aria2.conf` is never read. The
+  installer writes the downloader settings through `scoop config` and merges `--async-dns=false` into
+  `aria2-options` (keeping any existing flags). aria2's bundled c-ares resolver times out on hosts
+  whose DNS only answers through the OS resolver — split DNS, TUN/fake-IP VPNs, Tailscale — while
+  `curl` and `--async-dns=false` resolve normally. Set it by hand on an existing Scoop:
+  `scoop config aria2-options "--async-dns=false"` (merge with your current value, do not replace it).
 
 Environment variables exported during installation:
 
