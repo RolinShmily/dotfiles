@@ -1,24 +1,6 @@
 {
   "defaultThinkingLevel": "high",
   "theme": "dark",
-  "memoryLog": {
-    "defaultEnabled": false,
-    "chunkTokens": 20000,
-    "poolTargetTokens": 20000,
-    "consolidateAtPoolTokens": 25000,
-    "compactAtContextTokens": 250000,
-    "tailTokens": 30000,
-    "journeyTargetTokens": 2000,
-    "observerConcurrency": 4,
-    "models": {
-      "observer": {
-        "thinking": "low"
-      },
-      "consolidator": {
-        "thinking": "medium"
-      }
-    }
-  },
   "packages": [
     "npm:@narumitw/pi-btw",
     "npm:@narumitw/pi-usage",
@@ -27,14 +9,18 @@
     {
       "source": "npm:@rol1n/pi-kit",
       "extensions": [
-        "!web-reach/**",
-        "!screenshot/**",
-        "!oai-subquota/**",
-        "!model-vision/**"
-      ]
+        "ask-u-questions/index.ts",
+        "continue-signal/index.ts",
+        "custom-providers/index.ts",
+        "image-generate/index.ts",
+        "multi-harness/index.ts",
+        "prompt-snipaste/index.ts",
+        "srp-theme/index.ts",
+        "subagent/index.ts",
+        "tui-asr/index.ts",
+        "windows-wheel-fix/index.ts"
+      ],
+      "prompts": ["prompts/**"]
     }
-  ],
-  "extensions": [],
-  "skills": [],
-  "prompts": []
+  ]
 }
