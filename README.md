@@ -2,11 +2,11 @@
 
 **[English](README.md)** | [简体中文](README.zh-CN.md)
 
-Cross-platform dotfiles with a single Python installer for **Arch**, **Debian / Ubuntu**, **Fedora**, **Termux**, and **Windows**.
+Cross-platform dotfiles with a single Python installer for **Debian / Ubuntu**, **Fedora**, and **Windows**.
 
 ## What it does
 
-- **Installs packages & fonts**: uses your OS package manager (`pacman`, `apt`, `dnf`, `pkg`, `winget`, `scoop`) and installs terminal/UI fonts (`Maple Mono NF CN`, `Inter`, `Source Han Sans SC`).
+- **Installs packages & fonts**: uses your OS package manager (`apt`, `dnf`, `winget`, `scoop`) and installs terminal/UI fonts (`Maple Mono NF CN`, `Inter`, `Source Han Sans SC`).
 - **Deploys configs cleanly**: copies ready-to-use configs (`zsh`, `powershell`, `vim`, `tmux`, `zellij`, `yazi`, `btop`, `fastfetch`, `code`, `pi`) into `$HOME`. Existing files are backed up to `~/.dotfiles_backup_*` first, and deployed files do not depend on keeping the repo around.
 - **Selective & mirror-friendly**: install everything or pick only specific apps/configs, with built-in mirror presets (`--mirror cn`) and proxy support (`--proxy`).
 
@@ -15,14 +15,10 @@ Cross-platform dotfiles with a single Python installer for **Arch**, **Debian / 
 Only **Python 3.9+** is required (standard library only, nothing to `pip install`):
 
 ```bash
-# Arch
-sudo pacman -S --needed python
 # Debian / Ubuntu
 sudo apt install -y python3
 # Fedora
 sudo dnf install -y python3
-# Termux
-pkg install python
 # Windows
 winget install Python.Python.3.12
 ```
@@ -39,7 +35,7 @@ Run the installer as your **normal user**, not through `sudo` or root — config
 
 ### Online install
 
-Linux / Termux:
+Linux:
 
 ```bash
 curl -fsSL https://dot.srprolin.com | sh
@@ -80,7 +76,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ```bash
 # List available app IDs, config names, and mirror profiles
-./install.sh --catalog --os arch
+./install.sh --catalog --os debian
 
 # Install specific apps/configs with the China mirror profile
 ./install.sh -y --apps pkg:zsh,font:MapleMono-NF-CN --configs zshrc,tmux --mirror cn

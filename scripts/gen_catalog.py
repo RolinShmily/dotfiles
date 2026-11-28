@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerate worker/public/catalog.json from manifest/<os>.json."""
+"""Regenerate worker/public/catalog.json from manifest/<os>.json.
+
+Archived profiles under `manifest/archive/` are skipped: they are retired and
+must not appear in the worker catalog or the /config UI.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +17,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from lib import catalog, manifest  # noqa: E402
 
-PROFILES = ("arch", "debian", "fedora", "termux", "windows")
+PROFILES = manifest.profiles(REPO_DIR)
 OUTPUT = REPO_DIR / "worker" / "public" / "catalog.json"
 
 

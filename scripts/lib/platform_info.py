@@ -26,6 +26,7 @@ def set_dry_run(value: bool) -> None:
 
 
 def detect_os() -> str:
+    """Detect the target profile, or "" when the platform is not a supported target."""
     if IS_WINDOWS:
         return "windows"
     if IS_TERMUX:
@@ -39,14 +40,14 @@ def detect_os() -> str:
             return "debian"
         if "fedora" in text:
             return "fedora"
-        return "arch"
+        return ""
     if Path("/etc/arch-release").exists():
         return "arch"
     if Path("/etc/debian_version").exists():
         return "debian"
     if Path("/etc/fedora-release").exists():
         return "fedora"
-    return "arch"
+    return ""
 
 
 def home() -> Path:

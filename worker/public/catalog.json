@@ -1,403 +1,6 @@
 {
   "schema": 8,
   "catalogs": {
-    "arch": {
-      "schema": 8,
-      "os": "arch",
-      "apps": [
-        {
-          "id": "pkg:git",
-          "source": "pacman",
-          "name": "git",
-          "label": "git"
-        },
-        {
-          "id": "pkg:curl",
-          "source": "pacman",
-          "name": "curl",
-          "label": "curl"
-        },
-        {
-          "id": "pkg:unzip",
-          "source": "pacman",
-          "name": "unzip",
-          "label": "unzip"
-        },
-        {
-          "id": "pkg:base-devel",
-          "source": "pacman",
-          "name": "base-devel",
-          "label": "base-devel"
-        },
-        {
-          "id": "pkg:gcc",
-          "source": "pacman",
-          "name": "gcc",
-          "label": "gcc"
-        },
-        {
-          "id": "pkg:zsh",
-          "source": "pacman",
-          "name": "zsh",
-          "label": "zsh"
-        },
-        {
-          "id": "pkg:zsh-autosuggestions",
-          "source": "pacman",
-          "name": "zsh-autosuggestions",
-          "label": "zsh-autosuggestions"
-        },
-        {
-          "id": "pkg:zsh-syntax-highlighting",
-          "source": "pacman",
-          "name": "zsh-syntax-highlighting",
-          "label": "zsh-syntax-highlighting"
-        },
-        {
-          "id": "pkg:python",
-          "source": "pacman",
-          "name": "python",
-          "label": "python"
-        },
-        {
-          "id": "pkg:uv",
-          "source": "pacman",
-          "name": "uv",
-          "label": "uv"
-        },
-        {
-          "id": "pkg:nodejs",
-          "source": "pacman",
-          "name": "nodejs",
-          "label": "nodejs"
-        },
-        {
-          "id": "pkg:npm",
-          "source": "pacman",
-          "name": "npm",
-          "label": "npm"
-        },
-        {
-          "id": "pkg:ripgrep",
-          "source": "pacman",
-          "name": "ripgrep",
-          "label": "ripgrep"
-        },
-        {
-          "id": "pkg:fd",
-          "source": "pacman",
-          "name": "fd",
-          "label": "fd"
-        },
-        {
-          "id": "pkg:bat",
-          "source": "pacman",
-          "name": "bat",
-          "label": "bat"
-        },
-        {
-          "id": "pkg:eza",
-          "source": "pacman",
-          "name": "eza",
-          "label": "eza"
-        },
-        {
-          "id": "pkg:zoxide",
-          "source": "pacman",
-          "name": "zoxide",
-          "label": "zoxide"
-        },
-        {
-          "id": "pkg:fzf",
-          "source": "pacman",
-          "name": "fzf",
-          "label": "fzf"
-        },
-        {
-          "id": "pkg:jq",
-          "source": "pacman",
-          "name": "jq",
-          "label": "jq"
-        },
-        {
-          "id": "pkg:tldr",
-          "source": "pacman",
-          "name": "tldr",
-          "label": "tldr"
-        },
-        {
-          "id": "pkg:diff-so-fancy",
-          "source": "pacman",
-          "name": "diff-so-fancy",
-          "label": "diff-so-fancy"
-        },
-        {
-          "id": "pkg:github-cli",
-          "source": "pacman",
-          "name": "github-cli",
-          "label": "github-cli"
-        },
-        {
-          "id": "pkg:lazygit",
-          "source": "pacman",
-          "name": "lazygit",
-          "label": "lazygit"
-        },
-        {
-          "id": "pkg:miller",
-          "source": "pacman",
-          "name": "miller",
-          "label": "miller"
-        },
-        {
-          "id": "pkg:resvg",
-          "source": "pacman",
-          "name": "resvg",
-          "label": "resvg"
-        },
-        {
-          "id": "pkg:file",
-          "source": "pacman",
-          "name": "file",
-          "label": "file"
-        },
-        {
-          "id": "pkg:imagemagick",
-          "source": "pacman",
-          "name": "imagemagick",
-          "label": "imagemagick"
-        },
-        {
-          "id": "pkg:poppler",
-          "source": "pacman",
-          "name": "poppler",
-          "label": "poppler"
-        },
-        {
-          "id": "pkg:ffmpeg",
-          "source": "pacman",
-          "name": "ffmpeg",
-          "label": "ffmpeg"
-        },
-        {
-          "id": "pkg:sox",
-          "source": "pacman",
-          "name": "sox",
-          "label": "sox"
-        },
-        {
-          "id": "pkg:chafa",
-          "source": "pacman",
-          "name": "chafa",
-          "label": "chafa"
-        },
-        {
-          "id": "pkg:mediainfo",
-          "source": "pacman",
-          "name": "mediainfo",
-          "label": "mediainfo"
-        },
-        {
-          "id": "pkg:7zip",
-          "source": "pacman",
-          "name": "7zip",
-          "label": "7zip"
-        },
-        {
-          "id": "pkg:unarchiver",
-          "source": "pacman",
-          "name": "unarchiver",
-          "label": "unarchiver"
-        },
-        {
-          "id": "pkg:perl-image-exiftool",
-          "source": "pacman",
-          "name": "perl-image-exiftool",
-          "label": "perl-image-exiftool"
-        },
-        {
-          "id": "pkg:zathura",
-          "source": "pacman",
-          "name": "zathura",
-          "label": "zathura"
-        },
-        {
-          "id": "pkg:zathura-pdf-poppler",
-          "source": "pacman",
-          "name": "zathura-pdf-poppler",
-          "label": "zathura-pdf-poppler"
-        },
-        {
-          "id": "pkg:yazi",
-          "source": "pacman",
-          "name": "yazi",
-          "label": "yazi"
-        },
-        {
-          "id": "pkg:vim",
-          "source": "pacman",
-          "name": "vim",
-          "label": "vim"
-        },
-        {
-          "id": "pkg:tmux",
-          "source": "pacman",
-          "name": "tmux",
-          "label": "tmux"
-        },
-        {
-          "id": "pkg:fastfetch",
-          "source": "pacman",
-          "name": "fastfetch",
-          "label": "fastfetch"
-        },
-        {
-          "id": "pkg:btop",
-          "source": "pacman",
-          "name": "btop",
-          "label": "btop"
-        },
-        {
-          "id": "pkg:xdg-utils",
-          "source": "pacman",
-          "name": "xdg-utils",
-          "label": "xdg-utils"
-        },
-        {
-          "id": "pkg:xclip",
-          "source": "pacman",
-          "name": "xclip",
-          "label": "xclip"
-        },
-        {
-          "id": "pkg:wl-clipboard",
-          "source": "pacman",
-          "name": "wl-clipboard",
-          "label": "wl-clipboard"
-        },
-        {
-          "id": "font:MapleMono-NF-CN",
-          "source": "font",
-          "name": "MapleMono-NF-CN",
-          "label": "MapleMono-NF-CN"
-        },
-        {
-          "id": "font:Inter",
-          "source": "font",
-          "name": "Inter",
-          "label": "Inter"
-        },
-        {
-          "id": "font:SourceHanSansSC",
-          "source": "font",
-          "name": "SourceHanSansSC",
-          "label": "SourceHanSansSC"
-        },
-        {
-          "id": "npm:@earendil-works/pi-coding-agent",
-          "source": "npm",
-          "name": "@earendil-works/pi-coding-agent",
-          "label": "@earendil-works/pi-coding-agent"
-        },
-        {
-          "id": "npm:@antfu/ni",
-          "source": "npm",
-          "name": "@antfu/ni",
-          "label": "@antfu/ni"
-        },
-        {
-          "id": "npm:live-server",
-          "source": "npm",
-          "name": "live-server",
-          "label": "live-server"
-        }
-      ],
-      "configs": [
-        {
-          "id": "zshrc",
-          "label": "zshrc"
-        },
-        {
-          "id": "zsh-modules",
-          "label": "zsh-modules"
-        },
-        {
-          "id": "vimrc",
-          "label": "vimrc"
-        },
-        {
-          "id": "btop-conf",
-          "label": "btop-conf"
-        },
-        {
-          "id": "btop-themes",
-          "label": "btop-themes"
-        },
-        {
-          "id": "fastfetch",
-          "label": "fastfetch"
-        },
-        {
-          "id": "yazi",
-          "label": "yazi"
-        },
-        {
-          "id": "tmux",
-          "label": "tmux"
-        },
-        {
-          "id": "pi",
-          "label": "pi"
-        }
-      ],
-      "mirrors": {
-        "default": "global",
-        "proxy": "",
-        "fields": [
-          {
-            "id": "github",
-            "label": "GitHub proxy",
-            "type": "list"
-          },
-          {
-            "id": "npm",
-            "label": "npm registry",
-            "type": "text"
-          },
-          {
-            "id": "pypi",
-            "label": "PyPI index",
-            "type": "list"
-          },
-          {
-            "id": "go",
-            "label": "Go proxy",
-            "type": "text"
-          }
-        ],
-        "profiles": {
-          "global": {
-            "github": [],
-            "npm": "",
-            "pypi": [],
-            "go": ""
-          },
-          "cn": {
-            "github": [
-              "https://gh-proxy.com/",
-              "https://gh-proxy.org/",
-              "https://proxy.269601.xyz/"
-            ],
-            "npm": "https://registry.npmmirror.com",
-            "pypi": [
-              "https://pypi.tuna.tsinghua.edu.cn/simple",
-              "https://mirrors.ustc.edu.cn/pypi/simple"
-            ],
-            "go": "https://goproxy.cn,direct"
-          }
-        }
-      }
-    },
     "debian": {
       "schema": 8,
       "os": "debian",
@@ -563,6 +166,12 @@
           "source": "npm",
           "name": "@earendil-works/pi-coding-agent",
           "label": "@earendil-works/pi-coding-agent"
+        },
+        {
+          "id": "script:herdr-core",
+          "source": "script",
+          "name": "herdr-core",
+          "label": "herdr-core"
         }
       ],
       "configs": [
@@ -934,6 +543,18 @@
           "label": "@earendil-works/pi-coding-agent"
         },
         {
+          "id": "npm:@openai/codex",
+          "source": "npm",
+          "name": "@openai/codex",
+          "label": "@openai/codex"
+        },
+        {
+          "id": "npm:@anthropic-ai/claude-code",
+          "source": "npm",
+          "name": "@anthropic-ai/claude-code",
+          "label": "@anthropic-ai/claude-code"
+        },
+        {
           "id": "npm:@antfu/ni",
           "source": "npm",
           "name": "@antfu/ni",
@@ -946,10 +567,16 @@
           "label": "live-server"
         },
         {
-          "id": "script:herdr-tui",
+          "id": "script:herdr-app",
           "source": "script",
-          "name": "herdr-tui",
-          "label": "herdr-tui"
+          "name": "herdr-app",
+          "label": "herdr-app"
+        },
+        {
+          "id": "script:agy",
+          "source": "script",
+          "name": "agy",
+          "label": "agy"
         },
         {
           "id": "script:tailscale",
@@ -988,323 +615,6 @@
         {
           "id": "fastfetch",
           "label": "fastfetch"
-        },
-        {
-          "id": "tmux",
-          "label": "tmux"
-        },
-        {
-          "id": "pi",
-          "label": "pi"
-        }
-      ],
-      "mirrors": {
-        "default": "global",
-        "proxy": "",
-        "fields": [
-          {
-            "id": "github",
-            "label": "GitHub proxy",
-            "type": "list"
-          },
-          {
-            "id": "npm",
-            "label": "npm registry",
-            "type": "text"
-          },
-          {
-            "id": "pypi",
-            "label": "PyPI index",
-            "type": "list"
-          },
-          {
-            "id": "go",
-            "label": "Go proxy",
-            "type": "text"
-          }
-        ],
-        "profiles": {
-          "global": {
-            "github": [],
-            "npm": "",
-            "pypi": [],
-            "go": ""
-          },
-          "cn": {
-            "github": [
-              "https://gh-proxy.com/",
-              "https://gh-proxy.org/",
-              "https://proxy.269601.xyz/"
-            ],
-            "npm": "https://registry.npmmirror.com",
-            "pypi": [
-              "https://pypi.tuna.tsinghua.edu.cn/simple",
-              "https://mirrors.ustc.edu.cn/pypi/simple"
-            ],
-            "go": "https://goproxy.cn,direct"
-          }
-        }
-      }
-    },
-    "termux": {
-      "schema": 8,
-      "os": "termux",
-      "apps": [
-        {
-          "id": "pkg:git",
-          "source": "pkg",
-          "name": "git",
-          "label": "git"
-        },
-        {
-          "id": "pkg:curl",
-          "source": "pkg",
-          "name": "curl",
-          "label": "curl"
-        },
-        {
-          "id": "pkg:unzip",
-          "source": "pkg",
-          "name": "unzip",
-          "label": "unzip"
-        },
-        {
-          "id": "pkg:file",
-          "source": "pkg",
-          "name": "file",
-          "label": "file"
-        },
-        {
-          "id": "pkg:clang",
-          "source": "pkg",
-          "name": "clang",
-          "label": "clang"
-        },
-        {
-          "id": "pkg:make",
-          "source": "pkg",
-          "name": "make",
-          "label": "make"
-        },
-        {
-          "id": "pkg:zsh",
-          "source": "pkg",
-          "name": "zsh",
-          "label": "zsh"
-        },
-        {
-          "id": "pkg:python",
-          "source": "pkg",
-          "name": "python",
-          "label": "python"
-        },
-        {
-          "id": "pkg:nodejs",
-          "source": "pkg",
-          "name": "nodejs",
-          "label": "nodejs"
-        },
-        {
-          "id": "pkg:tree-sitter",
-          "source": "pkg",
-          "name": "tree-sitter",
-          "label": "tree-sitter"
-        },
-        {
-          "id": "pkg:ripgrep",
-          "source": "pkg",
-          "name": "ripgrep",
-          "label": "ripgrep"
-        },
-        {
-          "id": "pkg:fd",
-          "source": "pkg",
-          "name": "fd",
-          "label": "fd"
-        },
-        {
-          "id": "pkg:bat",
-          "source": "pkg",
-          "name": "bat",
-          "label": "bat"
-        },
-        {
-          "id": "pkg:eza",
-          "source": "pkg",
-          "name": "eza",
-          "label": "eza"
-        },
-        {
-          "id": "pkg:zoxide",
-          "source": "pkg",
-          "name": "zoxide",
-          "label": "zoxide"
-        },
-        {
-          "id": "pkg:fzf",
-          "source": "pkg",
-          "name": "fzf",
-          "label": "fzf"
-        },
-        {
-          "id": "pkg:jq",
-          "source": "pkg",
-          "name": "jq",
-          "label": "jq"
-        },
-        {
-          "id": "pkg:tealdeer",
-          "source": "pkg",
-          "name": "tealdeer",
-          "label": "tealdeer"
-        },
-        {
-          "id": "pkg:diff-so-fancy",
-          "source": "pkg",
-          "name": "diff-so-fancy",
-          "label": "diff-so-fancy"
-        },
-        {
-          "id": "pkg:gh",
-          "source": "pkg",
-          "name": "gh",
-          "label": "gh"
-        },
-        {
-          "id": "pkg:lazygit",
-          "source": "pkg",
-          "name": "lazygit",
-          "label": "lazygit"
-        },
-        {
-          "id": "pkg:miller",
-          "source": "pkg",
-          "name": "miller",
-          "label": "miller"
-        },
-        {
-          "id": "pkg:imagemagick",
-          "source": "pkg",
-          "name": "imagemagick",
-          "label": "imagemagick"
-        },
-        {
-          "id": "pkg:poppler",
-          "source": "pkg",
-          "name": "poppler",
-          "label": "poppler"
-        },
-        {
-          "id": "pkg:ffmpeg",
-          "source": "pkg",
-          "name": "ffmpeg",
-          "label": "ffmpeg"
-        },
-        {
-          "id": "pkg:chafa",
-          "source": "pkg",
-          "name": "chafa",
-          "label": "chafa"
-        },
-        {
-          "id": "pkg:mediainfo",
-          "source": "pkg",
-          "name": "mediainfo",
-          "label": "mediainfo"
-        },
-        {
-          "id": "pkg:7zip",
-          "source": "pkg",
-          "name": "7zip",
-          "label": "7zip"
-        },
-        {
-          "id": "pkg:unar",
-          "source": "pkg",
-          "name": "unar",
-          "label": "unar"
-        },
-        {
-          "id": "pkg:exiftool",
-          "source": "pkg",
-          "name": "exiftool",
-          "label": "exiftool"
-        },
-        {
-          "id": "pkg:yazi",
-          "source": "pkg",
-          "name": "yazi",
-          "label": "yazi"
-        },
-        {
-          "id": "pkg:tmux",
-          "source": "pkg",
-          "name": "tmux",
-          "label": "tmux"
-        },
-        {
-          "id": "pkg:fastfetch",
-          "source": "pkg",
-          "name": "fastfetch",
-          "label": "fastfetch"
-        },
-        {
-          "id": "pkg:htop",
-          "source": "pkg",
-          "name": "htop",
-          "label": "htop"
-        },
-        {
-          "id": "pkg:termux-api",
-          "source": "pkg",
-          "name": "termux-api",
-          "label": "termux-api"
-        },
-        {
-          "id": "font:MapleMono-NF-CN",
-          "source": "font",
-          "name": "MapleMono-NF-CN",
-          "label": "MapleMono-NF-CN"
-        },
-        {
-          "id": "npm:@earendil-works/pi-coding-agent",
-          "source": "npm",
-          "name": "@earendil-works/pi-coding-agent",
-          "label": "@earendil-works/pi-coding-agent"
-        },
-        {
-          "id": "npm:@antfu/ni",
-          "source": "npm",
-          "name": "@antfu/ni",
-          "label": "@antfu/ni"
-        },
-        {
-          "id": "npm:live-server",
-          "source": "npm",
-          "name": "live-server",
-          "label": "live-server"
-        }
-      ],
-      "configs": [
-        {
-          "id": "zshrc",
-          "label": "zshrc"
-        },
-        {
-          "id": "zsh-modules",
-          "label": "zsh-modules"
-        },
-        {
-          "id": "vimrc",
-          "label": "vimrc"
-        },
-        {
-          "id": "fastfetch",
-          "label": "fastfetch"
-        },
-        {
-          "id": "yazi",
-          "label": "yazi"
         },
         {
           "id": "tmux",
@@ -1578,6 +888,18 @@
           "label": "@earendil-works/pi-coding-agent"
         },
         {
+          "id": "npm:@openai/codex",
+          "source": "npm",
+          "name": "@openai/codex",
+          "label": "@openai/codex"
+        },
+        {
+          "id": "npm:@anthropic-ai/claude-code",
+          "source": "npm",
+          "name": "@anthropic-ai/claude-code",
+          "label": "@anthropic-ai/claude-code"
+        },
+        {
           "id": "npm:@antfu/ni",
           "source": "npm",
           "name": "@antfu/ni",
@@ -1590,10 +912,16 @@
           "label": "live-server"
         },
         {
-          "id": "script:herdr-tui",
+          "id": "script:herdr-app",
           "source": "script",
-          "name": "herdr-tui",
-          "label": "herdr-tui"
+          "name": "herdr-app",
+          "label": "herdr-app"
+        },
+        {
+          "id": "script:agy",
+          "source": "script",
+          "name": "agy",
+          "label": "agy"
         }
       ],
       "configs": [

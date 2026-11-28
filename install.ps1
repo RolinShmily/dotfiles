@@ -73,7 +73,8 @@
 # Answer yes to every step. Required when stdin is not a TTY.
 #
 # --os <name>
-# Force arch, debian, fedora, termux or windows instead of detecting it.
+# Force debian, fedora or windows instead of detecting it. Profiles under
+# manifest/archive/ (arch, termux) are retired and rejected.
 #
 # --apps <ids>
 # Comma-separated app IDs; "none" selects nothing.

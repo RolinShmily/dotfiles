@@ -1,6 +1,6 @@
 const state = {
   catalog: null,
-  os: "arch",
+  os: "",
   apps: new Set(),
   configs: new Set(),
   mirrorProfile: "",
@@ -91,9 +91,7 @@ export function buildCommand({
 
 function detectOs() {
   const ua = (navigator.userAgent || "").toLowerCase();
-  if (ua.includes("windows")) return "windows";
-  if (ua.includes("android")) return "termux";
-  return "arch";
+  return ua.includes("windows") ? "windows" : "";
 }
 
 function current() {
@@ -334,7 +332,7 @@ async function init() {
   }
 
   const profiles = Object.keys(state.catalog.catalogs || {});
-  if (!profiles.includes(state.os)) state.os = profiles[0] || "arch";
+  if (!profiles.includes(state.os)) state.os = profiles[0] || "";
   const data = current();
   state.apps = new Set(data.apps.map((item) => item.id));
   state.configs = new Set(data.configs.map((item) => item.id));

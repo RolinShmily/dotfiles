@@ -25,10 +25,11 @@ There are no OS-specific package lists hidden inside the CLI or Worker.
 │   │   └── messages.py          # centralized user-facing message templates
 │   └── tests/                   # offline unit test suite
 ├── manifest/
-│   ├── arch.json                # Arch Linux packages, fonts, npm/skills, configs
+│   ├── archive/                 # retired profiles, never enumerated or installed
+│   │   ├── arch.json            # Arch Linux manifest (retired)
+│   │   └── termux.json          # Termux (Android) manifest (retired)
 │   ├── debian.json              # Debian / Ubuntu manifest
 │   ├── fedora.json              # Fedora manifest (including optional COPRs)
-│   ├── termux.json              # Termux (Android) manifest
 │   ├── windows.json             # Windows (winget + scoop + fonts + configs) manifest
 │   └── mirror.json              # default proxy & named mirror profiles (global, cn)
 ├── configs/                     # tracked application configs deployed by copy
@@ -65,7 +66,8 @@ install.sh / install.ps1
         ▼
 scripts/main.py
         │  1. Parse flags (or show interactive startup menu when invoked with no flags on a TTY)
-        │  2. Load manifest/<os>.json + manifest/mirror.json
+        │  2. Load manifest/<os>.json + manifest/mirror.json (top-level manifests only;
+        │     manifest/archive/ is never enumerated and `--os <archived>` exits 2)
         │  3. Resolve concrete selection & build ordered step plan
         ▼
 scripts/lib/runner.py

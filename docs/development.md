@@ -26,9 +26,9 @@ Invoke the Python entry point directly while iterating:
 
 ```bash
 python scripts/main.py --help
-python scripts/main.py --catalog --os arch
-python scripts/main.py -y --os arch --dry-run
-python scripts/main.py -c -y --os arch
+python scripts/main.py --catalog --os debian
+python scripts/main.py -y --os debian --dry-run
+python scripts/main.py -c -y --os debian
 ```
 
 `install.sh` / `install.ps1` check Python, locate or refresh the repository checkout, and then hand
@@ -82,9 +82,9 @@ python -m compileall -q scripts
 python -m unittest discover -s scripts/tests -v
 python scripts/gen_catalog.py --check
 python scripts/main.py --help > /dev/null
-python scripts/main.py --catalog --os arch > /dev/null
-python scripts/main.py -c -y --os arch --dry-run > /dev/null
-python scripts/main.py -y --os arch --dry-run > /dev/null
+python scripts/main.py --catalog --os debian > /dev/null
+python scripts/main.py -c -y --os debian --dry-run > /dev/null
+python scripts/main.py -y --os debian --dry-run > /dev/null
 python scripts/main.py -y --os windows --dry-run > /dev/null
 sh -n install.sh
 node --check worker/index.js
@@ -194,8 +194,8 @@ After editing any manifest, regenerate the catalog and verify with `--catalog` a
 
 ```bash
 python scripts/gen_catalog.py
-python scripts/main.py --catalog --os arch
-python scripts/main.py -y --os arch --dry-run
+python scripts/main.py --catalog --os debian
+python scripts/main.py -y --os debian --dry-run
 ```
 
 For tools distributed via official install scripts rather than an OS package manager, declare an
@@ -235,6 +235,21 @@ For Linux desktop apps distributed as GitHub Release `.rpm` / `.deb` assets, dec
 ```
 
 It appears automatically under `release:<name>` after regenerating `worker/public/catalog.json`.
+
+### Retiring a profile
+
+Move the manifest to `manifest/archive/<os>.json` and drop it from any docs that list supported
+targets. Nothing else has to change: supported targets are discovered from top-level
+`manifest/*.json` (`manifest.profiles()`), so an archived profile disappears from `--catalog`, the
+Worker catalog, the `/config` UI and `gen_catalog.py` in one move. `--os <archived>` fails with
+`target.archived` and a list of available targets, and auto-detection falls back to
+`target.unsupported` when it cannot map the machine to a supported manifest. Archived files stay
+loadable by explicit name (`Manifest(repo, "arch")`) so their entry data can still be audited or
+tested; keep those references in `scripts/tests/` if you rely on that.
+
+When an archived profile was the only user of a package manager branch (`pacman`, `pkg`) or a
+platform quirk (Termux single-font installs), the code path stays but is dormant. Trim it only when
+the archived manifest is deleted for good.
 
 ### Adding a config entry
 

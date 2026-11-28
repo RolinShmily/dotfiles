@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SrP-Dotfiles bootstrap for Linux, macOS and Termux.
+# SrP-Dotfiles bootstrap for Linux and macOS.
 #
 # This script is the entry point. It checks for Python 3.9+, fetches the
 # repository when it is not already present, and hands over to scripts/main.py,
@@ -23,10 +23,8 @@
 # - Python 3.9 or newer. If it is missing, the script prints the command for
 #   the current OS:
 #
-#     Arch:    sudo pacman -S --needed python
 #     Debian:  sudo apt install -y python3
 #     Fedora:  sudo dnf install -y python3
-#     Termux:  pkg install python
 #
 # - Run as your normal user, not through sudo. Configs are written to $HOME,
 #   and the installer escalates per package-manager command; as root it would
@@ -51,7 +49,7 @@
 #   $ ./install.sh                  # interactive menu (default: full auto)
 #   $ ./install.sh -y               # install and deploy without prompts
 #   $ ./install.sh -c               # deploy configs only
-#   $ ./install.sh --os arch        # force the target profile
+#   $ ./install.sh --os debian     # force the target profile
 #   $ ./install.sh --dry-run -y     # print the plan only
 #
 # Command-line options
@@ -64,7 +62,8 @@
 # Answer yes to every step. Required when stdin is not a TTY.
 #
 # --os <name>
-# Force arch, debian, fedora, termux or windows instead of detecting it.
+# Force debian, fedora or windows instead of detecting it. Profiles under
+# manifest/archive/ (arch, termux) are retired and rejected.
 #
 # --apps <ids>
 # Comma-separated app IDs; "none" selects nothing.
@@ -138,7 +137,7 @@ PY="${PYTHON:-python3}"
 if ! command -v "$PY" >/dev/null 2>&1 ||
     ! "$PY" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
     echo "Python 3.9+ is required." >&2
-    echo "Install it first: pacman -S python | apt install python3 | dnf install python3 | pkg install python" >&2
+    echo "Install it first: apt install python3 | dnf install python3" >&2
     exit 1
 fi
 

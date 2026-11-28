@@ -52,15 +52,22 @@
   ],
   "npmGlobals": [
     "@earendil-works/pi-coding-agent",
+    "@openai/codex",
+    "@anthropic-ai/claude-code",
     "@antfu/ni",
     "live-server"
   ],
   "skillsAdd": [],
   "scripts": [
     {
-      "name": "herdr-tui",
-      "url": "https://herdr.dev/install.sh",
+      "name": "herdr-app",
+      "url": "https://releases.herdr.dev/app/install.sh",
       "shell": "sh"
+    },
+    {
+      "name": "agy",
+      "url": "https://antigravity.google/cli/install.sh",
+      "shell": "bash"
     },
     {
       "name": "tailscale",

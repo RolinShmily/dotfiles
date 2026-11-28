@@ -19,29 +19,59 @@ from lib.manifest import Manifest, Mirrors, ScriptEntry  # noqa: E402
 
 
 class ScriptManifestAndCatalogTests(unittest.TestCase):
-    def test_windows_and_fedora_declare_herdr_tui_without_herdr_core_or_paseo(self) -> None:
+    def test_windows_and_fedora_declare_herdr_app_without_tui_or_core(self) -> None:
         for os_name, expected_shell in (("windows", "powershell"), ("fedora", "sh")):
             manifest = Manifest(REPO_DIR, os_name)
             entries = {entry.name: entry for entry in manifest.scripts()}
             self.assertNotIn("herdr-core", entries, os_name)
-            self.assertIn("herdr-tui", entries, os_name)
-            self.assertEqual(entries["herdr-tui"].shell, expected_shell)
+            self.assertNotIn("herdr-tui", entries, os_name)
+            self.assertIn("herdr-app", entries, os_name)
+            self.assertEqual(entries["herdr-app"].shell, expected_shell)
 
             cat = catalog.build_catalog(manifest, Mirrors())
             ids = {app["id"]: app for app in cat["apps"]}
             self.assertNotIn("script:herdr-core", ids, os_name)
-            self.assertEqual(ids["script:herdr-tui"]["source"], "script")
+            self.assertNotIn("script:herdr-tui", ids, os_name)
+            self.assertEqual(ids["script:herdr-app"]["source"], "script")
             self.assertNotIn("winget:Paseo.Paseo", ids, os_name)
             self.assertNotIn("npm:@getpaseo/cli", ids, os_name)
             self.assertNotIn("release:paseo", ids, os_name)
 
-    def test_debian_excludes_herdr_and_paseo(self) -> None:
+    def test_windows_fedora_declare_codex_claude_code_npm_and_agy_script(self) -> None:
+        for os_name, expected_shell in (("windows", "powershell"), ("fedora", "bash")):
+            manifest = Manifest(REPO_DIR, os_name)
+            self.assertIn("@openai/codex", manifest.data["npmGlobals"], os_name)
+            self.assertIn("@anthropic-ai/claude-code", manifest.data["npmGlobals"], os_name)
+
+            entries = {entry.name: entry for entry in manifest.scripts()}
+            self.assertIn("agy", entries, os_name)
+            self.assertEqual(entries["agy"].shell, expected_shell)
+            self.assertEqual(
+                entries["agy"].url,
+                "https://antigravity.google/cli/install.ps1"
+                if os_name == "windows"
+                else "https://antigravity.google/cli/install.sh",
+            )
+
+            cat = catalog.build_catalog(manifest, Mirrors())
+            ids = {app["id"]: app for app in cat["apps"]}
+            self.assertEqual(ids["script:agy"]["source"], "script")
+            self.assertEqual(ids["npm:@openai/codex"]["source"], "npm")
+            self.assertEqual(ids["npm:@anthropic-ai/claude-code"]["source"], "npm")
+
+    def test_debian_declares_herdr_core_without_tui_or_app(self) -> None:
         manifest = Manifest(REPO_DIR, "debian")
-        self.assertEqual(manifest.scripts(), [])
+        entries = {entry.name: entry for entry in manifest.scripts()}
+        self.assertNotIn("herdr-tui", entries)
+        self.assertNotIn("herdr-app", entries)
+        self.assertEqual(entries["herdr-core"].shell, "sh")
+        self.assertEqual(entries["herdr-core"].url, "https://releases.herdr.dev/core/install.sh")
+
         cat = catalog.build_catalog(manifest, Mirrors())
         ids = {app["id"]: app for app in cat["apps"]}
-        self.assertNotIn("script:herdr-core", ids)
+        self.assertEqual(ids["script:herdr-core"]["source"], "script")
         self.assertNotIn("script:herdr-tui", ids)
+        self.assertNotIn("script:herdr-app", ids)
         self.assertNotIn("npm:@getpaseo/cli", ids)
 
     def test_windows_fedora_and_debian_include_tailscale_magpie_and_pi(self) -> None:
@@ -80,8 +110,8 @@ class ScriptInstallerTests(unittest.TestCase):
 
     def test_unix_script_downloads_and_executes_with_merged_env(self) -> None:
         entry = ScriptEntry(
-            name="herdr-tui",
-            url="https://herdr.dev/install.sh",
+            name="herdr-app",
+            url="https://releases.herdr.dev/app/install.sh",
             shell="sh",
             args=["--quiet"],
             env={"HERDR_CHANNEL": "stable"},
@@ -90,7 +120,7 @@ class ScriptInstallerTests(unittest.TestCase):
         seen_paths: list[Path] = []
 
         def fake_download(urls, dest: Path, used_mirrors: Mirrors, validate=None) -> None:
-            self.assertEqual(urls, ["https://herdr.dev/install.sh"])
+            self.assertEqual(urls, ["https://releases.herdr.dev/app/install.sh"])
             self.assertIs(used_mirrors, mirrors)
             dest.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             self.assertTrue(validate(dest))
@@ -113,8 +143,8 @@ class ScriptInstallerTests(unittest.TestCase):
 
     def test_windows_powershell_script_uses_bypass_and_refreshes_path(self) -> None:
         entry = ScriptEntry(
-            name="herdr-tui",
-            url="https://herdr.dev/install.ps1",
+            name="herdr-app",
+            url="https://releases.herdr.dev/app/install.ps1",
             shell="powershell",
         )
         mirrors = Mirrors()
@@ -138,8 +168,8 @@ class ScriptInstallerTests(unittest.TestCase):
 
     def test_windows_powershell_fallback_clears_psmodulepath(self) -> None:
         entry = ScriptEntry(
-            name="herdr-tui",
-            url="https://herdr.dev/install.ps1",
+            name="herdr-app",
+            url="https://releases.herdr.dev/app/install.ps1",
             shell="powershell",
         )
 

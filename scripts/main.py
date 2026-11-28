@@ -2,10 +2,8 @@
 """SrP-Dotfiles unified installer and deployer.
 
 Requires Python 3.9 or newer. On a bare machine install it first:
-  Arch:    sudo pacman -S --needed python
   Debian:  sudo apt install -y python3
   Fedora:  sudo dnf install -y python3
-  Termux:  pkg install python
   Windows: winget install Python.Python.3.12
 
 Usage:
@@ -42,7 +40,7 @@ from lib.context import Context  # noqa: E402
 from lib.messages import t  # noqa: E402
 from lib.runner import Runner  # noqa: E402
 
-PROFILES = ("arch", "debian", "fedora", "termux", "windows")
+PROFILES = manifest_lib.profiles(REPO_DIR)
 
 
 def print_help() -> None:
@@ -465,7 +463,11 @@ def main(argv: list[str]) -> int:
 
     os_name = args.os_name or sysinfo.detect_os()
     if os_name not in PROFILES:
-        sysinfo.error(f"Unsupported target: {os_name} ({', '.join(PROFILES)})")
+        available = ", ".join(PROFILES)
+        if os_name and manifest_lib.is_archived(REPO_DIR, os_name):
+            sysinfo.error(t("target.archived", os_name, available))
+        else:
+            sysinfo.error(t("target.unsupported", os_name or "unknown", available))
         return 2
 
     if args.catalog:

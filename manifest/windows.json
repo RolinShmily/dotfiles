@@ -36,14 +36,21 @@
   ],
   "npmGlobals": [
     "@earendil-works/pi-coding-agent",
+    "@openai/codex",
+    "@anthropic-ai/claude-code",
     "@antfu/ni",
     "live-server"
   ],
   "skillsAdd": [],
   "scripts": [
     {
-      "name": "herdr-tui",
-      "url": "https://herdr.dev/install.ps1",
+      "name": "herdr-app",
+      "url": "https://releases.herdr.dev/app/install.ps1",
+      "shell": "powershell"
+    },
+    {
+      "name": "agy",
+      "url": "https://antigravity.google/cli/install.ps1",
       "shell": "powershell"
     }
   ],

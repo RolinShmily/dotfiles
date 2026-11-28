@@ -2,11 +2,11 @@
 
 [English](README.md) | **[简体中文](README.zh-CN.md)**
 
-跨平台 dotfiles 与一站式安装配置工具，用一个 Python 入口搞定 **Arch**、**Debian / Ubuntu**、**Fedora**、**Termux** 和 **Windows** 的软件安装与配置部署。
+跨平台 dotfiles 与一站式安装配置工具，用一个 Python 入口搞定 **Debian / Ubuntu**、**Fedora** 和 **Windows** 的软件安装与配置部署。
 
 ## 这是什么
 
-- **一键装软件和字体**：调用系统包管理器（`pacman`、`apt`、`dnf`、`pkg`、`winget`、`scoop`）安装常用工具，并自动部署终端与界面字体（`Maple Mono NF CN`、`Inter`、`Source Han Sans SC`）。
+- **一键装软件和字体**：调用系统包管理器（`apt`、`dnf`、`winget`、`scoop`）安装常用工具，并自动部署终端与界面字体（`Maple Mono NF CN`、`Inter`、`Source Han Sans SC`）。
 - **干净地部署配置**：将开箱即用的配置（`zsh`、`powershell`、`vim`、`tmux`、`zellij`、`yazi`、`btop`、`fastfetch`、`code`、`pi`）**复制**到 `$HOME`。覆盖前会自动把旧配置备份到 `~/.dotfiles_backup_*`，部署完成后不依赖原仓库目录。
 - **按需勾选、支持镜像与代理**：可以全量安装，也可以只选自己要的软件或配置；内置国内镜像预设（`--mirror cn`）与代理支持（`--proxy`）。
 
@@ -15,14 +15,10 @@
 只需要 **Python 3.9+**（纯标准库实现，无需 `pip install` 任何依赖）：
 
 ```bash
-# Arch
-sudo pacman -S --needed python
 # Debian / Ubuntu
 sudo apt install -y python3
 # Fedora
 sudo dnf install -y python3
-# Termux
-pkg install python
 # Windows
 winget install Python.Python.3.12
 ```
@@ -39,7 +35,7 @@ winget install Python.Python.3.12
 
 ### 在线一键运行
 
-Linux / Termux：
+Linux：
 
 ```bash
 curl -fsSL https://dot.srprolin.com | sh
@@ -80,7 +76,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ```bash
 # 查看当前系统支持的软件 ID、配置名与镜像预设
-./install.sh --catalog --os arch
+./install.sh --catalog --os debian
 
 # 只装指定软件和配置，并启用国内镜像
 ./install.sh -y --apps pkg:zsh,font:MapleMono-NF-CN --configs zshrc,tmux --mirror cn

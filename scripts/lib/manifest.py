@@ -1,4 +1,10 @@
-"""Manifest and mirror loading (manifest/<os>.json, manifest/mirror.json)."""
+"""Manifest and mirror loading (manifest/<os>.json, manifest/archive/<os>.json).
+
+Only top-level manifests are supported targets. `manifest/archive/` keeps retired
+profiles (currently `arch` and `termux`) for reference: their entry data stays
+loadable by explicit name, but they are never enumerated, installed or published
+in the catalog.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +17,31 @@ from .messages import t
 
 class ManifestError(Exception):
     pass
+
+
+MANIFEST_DIR = "manifest"
+ARCHIVE_DIR = "archive"
+MIRROR_STEM = "mirror"
+
+
+def profiles(repo: Path) -> tuple[str, ...]:
+    """Supported targets: top-level manifest/<os>.json, archive excluded."""
+    directory = repo / MANIFEST_DIR
+    return tuple(
+        sorted(
+            path.stem
+            for path in directory.glob("*.json")
+            if path.stem != MIRROR_STEM
+        )
+    )
+
+
+def archive_path(repo: Path, os_name: str) -> Path:
+    return repo / MANIFEST_DIR / ARCHIVE_DIR / f"{os_name}.json"
+
+
+def is_archived(repo: Path, os_name: str) -> bool:
+    return archive_path(repo, os_name).is_file()
 
 
 @dataclass
@@ -47,7 +78,11 @@ class ReleaseEntry:
 class Manifest:
     def __init__(self, repo: Path, os_name: str):
         self.os_name = os_name
-        self.path = repo / "manifest" / f"{os_name}.json"
+        self.path = repo / MANIFEST_DIR / f"{os_name}.json"
+        if not self.path.is_file() and is_archived(repo, os_name):
+            # Archived profiles stay readable by explicit name so their entry data
+            # can still be audited and tested; no code path enumerates them.
+            self.path = archive_path(repo, os_name)
         self.data = self._read(self.path)
 
     @staticmethod

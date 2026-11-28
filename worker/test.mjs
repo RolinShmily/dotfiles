@@ -76,17 +76,25 @@ assert.equal(noAssets.status, 500);
 
 const catalog = JSON.parse(readFileSync(new URL("./public/catalog.json", import.meta.url)));
 assert.ok(catalog.schema >= 8);
-assert.ok(catalog.catalogs.arch.mirrors.fields.some((field) => field.id === "pypi"));
+assert.ok(catalog.catalogs.debian.mirrors.fields.some((field) => field.id === "pypi"));
 assert.ok(catalog.catalogs.windows.mirrors.fields.some((field) => field.id === "scoop"));
+for (const retired of ["arch", "termux"]) {
+  assert.ok(!(retired in catalog.catalogs), `${retired} is archived and must not be catalogued`);
+}
 for (const osName of ["windows", "fedora"]) {
   const ids = catalog.catalogs[osName].apps.map((app) => app.id);
   assert.ok(!ids.includes("script:herdr-core"), `${osName} should not include script:herdr-core`);
-  assert.ok(ids.includes("script:herdr-tui"), `${osName} missing script:herdr-tui`);
+  assert.ok(!ids.includes("script:herdr-tui"), `${osName} should not include script:herdr-tui`);
+  assert.ok(ids.includes("script:herdr-app"), `${osName} missing script:herdr-app`);
   assert.ok(!ids.includes("winget:Paseo.Paseo"), `${osName} should not include winget:Paseo.Paseo`);
   assert.ok(!ids.includes("npm:@getpaseo/cli"), `${osName} should not include npm:@getpaseo/cli`);
   assert.ok(!ids.includes("release:paseo"), `${osName} should not include release:paseo`);
 }
-for (const forbidden of ["script:herdr-core", "script:herdr-tui", "npm:@getpaseo/cli"]) {
+assert.ok(
+  catalog.catalogs.debian.apps.some((app) => app.id === "script:herdr-core"),
+  "debian missing script:herdr-core",
+);
+for (const forbidden of ["script:herdr-tui", "script:herdr-app", "npm:@getpaseo/cli"]) {
   assert.ok(
     !catalog.catalogs.debian.apps.some((app) => app.id === forbidden),
     `debian should not include ${forbidden}`,

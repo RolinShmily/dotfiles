@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import sys
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = SCRIPTS_DIR.parent
@@ -13,7 +16,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from lib import catalog, manifest  # noqa: E402
 
-PROFILES = ("arch", "debian", "fedora", "termux", "windows")
+PROFILES = ("debian", "fedora", "windows")
 
 
 class DeploymentEntryTests(unittest.TestCase):
@@ -57,6 +60,26 @@ class ArgumentParsingTests(unittest.TestCase):
         self.assertEqual(args.apps, "pkg:a,pkg:b")
         self.assertEqual(args.configs, "x")
 
+    def test_archived_target_is_rejected(self) -> None:
+        with redirect_stderr(io.StringIO()) as err:
+            code = self.main.main(["--os", "arch"])
+        self.assertEqual(code, 2)
+        self.assertIn("archived", err.getvalue())
+
+    def test_unknown_target_is_rejected(self) -> None:
+        with redirect_stderr(io.StringIO()) as err:
+            code = self.main.main(["--os", "haiku"])
+        self.assertEqual(code, 2)
+        self.assertIn("Unsupported target", err.getvalue())
+
+    def test_undetected_platform_is_rejected(self) -> None:
+        with mock.patch.object(self.main.sysinfo, "detect_os", return_value=""), redirect_stderr(
+            io.StringIO()
+        ) as err:
+            code = self.main.main([])
+        self.assertEqual(code, 2)
+        self.assertIn("unknown", err.getvalue())
+
     def test_mirror_list_and_none(self) -> None:
         args = self.main.parse_args(["--mirror-github", "https://a", "https://b"])
         self.assertEqual(args.mirror_github, "https://a,https://b")
@@ -85,7 +108,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_font_apps(self) -> None:
         expected = {"font:MapleMono-NF-CN", "font:Inter", "font:SourceHanSansSC"}
-        for os_name in ("arch", "fedora"):
+        for os_name in ("debian", "fedora"):
             built = catalog.build_catalog(
                 manifest.Manifest(REPO_DIR, os_name),
                 manifest.load_mirrors(REPO_DIR),
@@ -112,6 +135,17 @@ class CatalogTests(unittest.TestCase):
         termux_ids = {app["id"] for app in termux["apps"]}
         self.assertIn("font:MapleMono-NF-CN", termux_ids)
         self.assertNotIn("font:Inter", termux_ids)
+
+    def test_profiles_exclude_archived_manifests(self) -> None:
+        available = manifest.profiles(REPO_DIR)
+        self.assertEqual(available, ("debian", "fedora", "windows"))
+        for retired in ("arch", "termux"):
+            self.assertNotIn(retired, available)
+            self.assertTrue(manifest.is_archived(REPO_DIR, retired))
+            self.assertFalse((REPO_DIR / "manifest" / f"{retired}.json").exists())
+            # Still loadable by explicit name for reference and audits.
+            self.assertTrue(manifest.Manifest(REPO_DIR, retired).data)
+        self.assertFalse(manifest.is_archived(REPO_DIR, "debian"))
 
     def test_mirror_fields(self) -> None:
         data = manifest.Manifest(REPO_DIR, "windows")
