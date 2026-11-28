@@ -11,16 +11,13 @@
       "extensions": [
         "ask-u-questions/index.ts",
         "continue-signal/index.ts",
-        "custom-providers/index.ts",
+        "magpie-lan/index.ts",
         "image-generate/index.ts",
-        "multi-harness/index.ts",
         "prompt-snipaste/index.ts",
         "srp-theme/index.ts",
         "subagent/index.ts",
-        "tui-asr/index.ts",
         "windows-wheel-fix/index.ts"
-      ],
-      "prompts": ["prompts/**"]
+      ]
     }
   ]
 }
