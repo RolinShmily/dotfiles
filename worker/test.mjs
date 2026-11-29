@@ -117,6 +117,10 @@ assert.ok(
   "fedora missing script:tailscale",
 );
 assert.ok(
+  catalog.catalogs.debian.apps.some((app) => app.id === "script:tailscale"),
+  "debian missing script:tailscale",
+);
+assert.ok(
   catalog.catalogs.fedora.apps.some((app) => app.id === "script:magpie"),
   "fedora missing script:magpie",
 );

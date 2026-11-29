@@ -172,6 +172,12 @@
           "source": "script",
           "name": "herdr-core",
           "label": "herdr-core"
+        },
+        {
+          "id": "script:tailscale",
+          "source": "script",
+          "name": "tailscale",
+          "label": "tailscale"
         }
       ],
       "configs": [

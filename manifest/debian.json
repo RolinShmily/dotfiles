@@ -59,6 +59,12 @@
       "name": "herdr-core",
       "url": "https://releases.herdr.dev/core/install.sh",
       "shell": "sh"
+    },
+    {
+      "name": "tailscale",
+      "url": "https://raw.githubusercontent.com/tailscale/tailscale/main/scripts/installer.sh",
+      "shell": "sh",
+      "check": "tailscale"
     }
   ],
   "configs": [

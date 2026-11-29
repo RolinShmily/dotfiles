@@ -90,6 +90,7 @@ class ScriptManifestAndCatalogTests(unittest.TestCase):
         debian_configs = {cfg["id"] for cfg in debian["configs"]}
         self.assertEqual(debian_ids["pkg:nodejs"]["source"], "apt")
         self.assertEqual(debian_ids["npm:@earendil-works/pi-coding-agent"]["source"], "npm")
+        self.assertEqual(debian_ids["script:tailscale"]["source"], "script")
         self.assertIn("pi", debian_configs)
 
 
