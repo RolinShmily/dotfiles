@@ -14,7 +14,9 @@ are shaped that way.
    selected.
 3. **Mirrors are configuration.** Network sources live in `manifest/mirror.json` as named profiles
    plus optional per-field overrides. Empty values mean upstream defaults; system OS package managers
-   (`pacman`, `apt`, `dnf`, `pkg`, `winget`) are never rewritten.
+   (`pacman`, `apt`, `dnf`, `pkg`, `winget`) are never rewritten — the single exception is an
+   `aptRepos` entry, which only *adds* a declared archive (keyring + source file) and is scoped to the
+   packages it provides.
 4. **The Worker is a thin client.** The web configurator and Worker select IDs and assemble CLI
    flags, but never run installs or maintain their own package lists. All validation stays in
    `scripts/main.py`.
@@ -35,6 +37,19 @@ are shaped that way.
 9. **Stable IDs.** App and config IDs form the contract between the CLI, manifests, and the Worker
    configurator. Renaming or removing an ID requires regenerating `worker/public/catalog.json` and
    updating any affected docs.
+10. **Existing state is preserved until it collides.** Nothing already on the machine is deleted or
+    rewritten unless the requested package genuinely conflicts with it:
+
+    - Removals are declared (`aptRepos[].removes` covers apt's file collisions) and run only while
+      enabling that repository — which happens only when one of its `provides` packages is part of
+      the run, so `--apps pkg:zsh` never touches another ecosystem's packages.
+    - The `dnf` `--allowerasing` retry only covers packages an enabled repository actually
+      provides; a name nothing provides is reported instead of forced.
+    - Everything else is an install or an in-place upgrade of the same package name (`nodejs` 20 →
+      24 on Debian), which the OS package manager lists in its own transaction summary.
+
+    Adding a step that erases state for convenience — rather than to resolve a conflict — breaks this
+    rule and should be rejected in review.
 
 ## Rolling `main` model
 
@@ -91,9 +106,9 @@ changelog:
 ## Side effects & persistence
 
 Mirror settings apply to the install process environment and, for a few ecosystems (`pip`, `Go`,
-`Scoop`), write user-level configuration so subsequent interactive installs remain fast. Nothing is
-written to system-wide `/etc` paths, and `proxy` / `githubProxy` / `npmRegistry` never modify
-persistent files.
+`Scoop`), write user-level configuration so subsequent interactive installs remain fast. Mirror
+settings themselves never modify persistent files (`proxy` / `githubProxy` / `npmRegistry`); the only
+system-wide writes are the repository files an `aptRepos` entry declares, described below.
 
 | Setting | Mechanism | Persisted to disk |
 | :--- | :--- | :--- |
@@ -115,6 +130,21 @@ go env -w GOPROXY=          # or remove $GOENV
 scoop bucket rm <name>      # then re-add the upstream bucket
 ```
 
+### System-wide writes (`aptRepos`)
+
+A manifest-declared APT archive is the one place where the installer writes outside `$HOME`: a
+keyring (`/usr/share/keyrings/<repo>.gpg`) and a deb822 source file
+(`/etc/apt/sources.list.d/<repo>.sources`). Both are deliberate, auditable files rather than the
+effects of a vendor `curl | sudo bash` script:
+
+- The key is downloaded with the active mirror/proxy profile and dearmored in-process, so no `gpg`
+  dependency and no shell pipeline runs as root.
+- `removes` only touches packages whose files collide with the archive's, and only when they are
+  actually installed (`dpkg-query` probe), because `dpkg` refuses to overwrite an owned path such as
+  Debian's `/usr/bin/npm`.
+- Undo is a file delete plus `apt-get remove` of the packages installed from that archive; nothing
+  is written to `/etc/apt/apt.conf.d`, `/etc/apt/preferences`, or pinning files.
+
 ## Engineering trade-offs
 
 - **Python 3.9+ requirement vs pure shell**: requires Python upfront on bare machines, but eliminates
@@ -127,5 +157,22 @@ scoop bucket rm <name>      # then re-add the upstream bucket
 - **Route-based Worker deployment vs `workers.dev`**: requires a Cloudflare zone and proxied DNS
   record (`dot.srprolin.com`), while giving a clean domain and avoiding public `workers.dev`
   exposure.
+- **System packages before version managers**: `nvm`/`fnm` keep every Node version in `$HOME`, but
+  `npm install -g` runs through `sudo` here and non-interactive consumers (`ssh host pi`, `systemd`
+  `User=` units, agent workers) never source a shell rc, so a shell-managed Node is invisible to
+  exactly the processes that need it. Pinning distro packages (`nodejs24-bin` + `-npm-bin`, the RPM
+  alternatives that own `/usr/bin/node` and `/usr/bin/npm`) or a declared archive (`aptRepos` →
+  `node_24.x` on Debian) keeps one Node on `PATH` for interactive and non-interactive callers alike;
+  multi-version switching stays a local, optional concern.
+- **`--allowerasing` only as a retry, never as the default**: a pinned alternative is uninstallable
+  while the distro's stream selector (`nodejs`, `nodejs-npm`) is still installed, since the selector
+  exists to conflict with it. Retrying just the packages that failed — after the plain
+  `--skip-broken` attempt and with the removals printed — converges such hosts without letting the
+  first attempt silently erase unrelated conflicting packages.
+- **Declared keyring + sources vs vendor setup script**: costs the manifest an extra block and the
+  installer a dearmor helper, but removes root execution of a remote script, makes the change
+  reviewable in a diff, and turns a failed install into a non-zero exit instead of a half-written
+  `/etc`.
 - **No root execution**: refusing `root`/`sudo` by default adds an env flag (`SRP_ALLOW_ROOT=1`) for
   Docker/CI use, while preventing accidental deployments into `/root` or root-owned files in `$HOME`.
+  Elevation stays per command (`sudo apt-get`, `sudo install`), never for the whole run.

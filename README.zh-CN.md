@@ -9,6 +9,7 @@
 - **一键装软件和字体**：调用系统包管理器（`apt`、`dnf`、`winget`、`scoop`）安装常用工具，并自动部署终端与界面字体（`Maple Mono NF CN`、`Inter`、`Source Han Sans SC`）。
 - **干净地部署配置**：将开箱即用的配置（`zsh`、`powershell`、`vim`、`tmux`、`zellij`、`yazi`、`btop`、`fastfetch`、`code`、`pi`、`claude`、`codex`、`agy`、`nvim`）**复制**到 `$HOME`。覆盖前会自动把旧配置备份到 `~/.dotfiles_backup_*`，部署完成后不依赖原仓库目录。
 - **按需勾选、支持镜像与代理**：可以全量安装，也可以只选自己要的软件或配置；内置国内镜像预设（`--mirror cn`）与代理支持（`--proxy`）。
+- **发行版落后时钉住运行时**：Debian 通过 manifest 声明的 NodeSource 源安装 Node.js 24 LTS（`aptRepos` 只写 keyring 与 deb822 源文件，不执行远程 root 脚本），Fedora 直接钉 `nodejs24-bin`，这样发行版自带 Node 落后一个大版本时 `pi` 仍能启动。
 
 ## 环境要求
 

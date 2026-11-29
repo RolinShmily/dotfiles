@@ -88,7 +88,7 @@ class ScriptManifestAndCatalogTests(unittest.TestCase):
         debian = catalog.build_catalog(Manifest(REPO_DIR, "debian"), Mirrors())
         debian_ids = {app["id"]: app for app in debian["apps"]}
         debian_configs = {cfg["id"] for cfg in debian["configs"]}
-        self.assertEqual(debian_ids["pkg:npm"]["source"], "apt")
+        self.assertEqual(debian_ids["pkg:nodejs"]["source"], "apt")
         self.assertEqual(debian_ids["npm:@earendil-works/pi-coding-agent"]["source"], "npm")
         self.assertIn("pi", debian_configs)
 

@@ -239,13 +239,24 @@ def run_install(
     else:
         packages = app_names(apps, selected_apps, "pkg:")
         if packages:
+            package_manager = data.value("packageManager")
+            # Repositories must exist before the package step: that step's
+            # `apt-get update` is what makes their archives resolvable. Only the
+            # repositories whose packages are actually requested are touched.
+            for repo in installers.applicable_apt_repos(data.apt_repos(), packages):
+                runner.run(
+                    t("step.apt_repo", repo.name),
+                    lambda item=repo, pm=package_manager: installers.enable_apt_repo(
+                        pm, item, mirrors
+                    ),
+                    core=True,
+                )
             for repo_name in data.array("copr"):
                 runner.run(
                     t("step.copr", repo_name),
                     lambda name=str(repo_name): installers.enable_copr(name),
                     core=True,
                 )
-            package_manager = data.value("packageManager")
             runner.run(
                 t("step.system_packages", package_manager, len(packages)),
                 lambda: installers.install_system_packages(os_name, package_manager, packages),

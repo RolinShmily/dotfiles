@@ -54,12 +54,6 @@
           "label": "nodejs"
         },
         {
-          "id": "pkg:npm",
-          "source": "apt",
-          "name": "npm",
-          "label": "npm"
-        },
-        {
           "id": "pkg:ripgrep",
           "source": "apt",
           "name": "ripgrep",
@@ -337,16 +331,22 @@
           "label": "uv"
         },
         {
-          "id": "pkg:nodejs",
+          "id": "pkg:nodejs24-bin",
           "source": "dnf",
-          "name": "nodejs",
-          "label": "nodejs"
+          "name": "nodejs24-bin",
+          "label": "nodejs24-bin"
         },
         {
-          "id": "pkg:npm",
+          "id": "pkg:nodejs24-npm",
           "source": "dnf",
-          "name": "npm",
-          "label": "npm"
+          "name": "nodejs24-npm",
+          "label": "nodejs24-npm"
+        },
+        {
+          "id": "pkg:nodejs24-npm-bin",
+          "source": "dnf",
+          "name": "nodejs24-npm-bin",
+          "label": "nodejs24-npm-bin"
         },
         {
           "id": "pkg:ripgrep",

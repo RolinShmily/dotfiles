@@ -1,5 +1,25 @@
 {
   "packageManager": "apt",
+  "aptRepos": [
+    {
+      "name": "nodesource",
+      "keyUrl": "https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key",
+      "keyPath": "/usr/share/keyrings/nodesource.gpg",
+      "provides": [
+        "nodejs"
+      ],
+      "sources": [
+        "Types: deb",
+        "URIs: https://deb.nodesource.com/node_24.x",
+        "Suites: nodistro",
+        "Components: main",
+        "Signed-By: /usr/share/keyrings/nodesource.gpg"
+      ],
+      "removes": [
+        "npm"
+      ]
+    }
+  ],
   "fonts": [
     "MapleMono-NF-CN",
     "Inter",
@@ -14,7 +34,6 @@
     "zsh-syntax-highlighting",
     "python3",
     "nodejs",
-    "npm",
     "ripgrep",
     "fd-find",
     "bat",

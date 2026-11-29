@@ -101,8 +101,8 @@ for (const forbidden of ["script:herdr-tui", "script:herdr-app", "npm:@getpaseo/
   );
 }
 assert.ok(
-  catalog.catalogs.debian.apps.some((app) => app.id === "pkg:npm"),
-  "debian missing pkg:npm",
+  catalog.catalogs.debian.apps.some((app) => app.id === "pkg:nodejs"),
+  "debian missing pkg:nodejs",
 );
 assert.ok(
   catalog.catalogs.debian.apps.some((app) => app.id === "npm:@earendil-works/pi-coding-agent"),

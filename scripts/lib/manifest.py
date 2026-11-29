@@ -9,6 +9,7 @@ in the catalog.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,9 +20,34 @@ class ManifestError(Exception):
     pass
 
 
+def _package_list(value, label: str, field_name: str) -> list[str]:
+    """Validate a list of Debian package names used by an aptRepos entry."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        raise ManifestError(
+            t("manifest.apt_repo_invalid", label, f"{field_name} must be a list")
+        )
+    packages = [str(item).strip() for item in value if str(item).strip()]
+    for package in packages:
+        if not APT_PACKAGE_NAME.fullmatch(package):
+            raise ManifestError(
+                t("manifest.apt_repo_invalid", label, f"invalid package name {package!r}")
+            )
+    return packages
+
+
 MANIFEST_DIR = "manifest"
 ARCHIVE_DIR = "archive"
 MIRROR_STEM = "mirror"
+
+# Repository names become file names under /etc/apt/sources.list.d, so they are
+# restricted to what cannot escape the directory or collide with other files.
+APT_REPO_NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
+APT_PACKAGE_NAME = re.compile(r"[a-z0-9][a-z0-9+.-]*")
+APT_KEYRING_PREFIXES = ("/usr/share/keyrings/", "/etc/apt/keyrings/")
 
 
 def profiles(repo: Path) -> tuple[str, ...]:
@@ -65,6 +91,26 @@ class ScriptEntry:
 
 
 @dataclass
+class AptRepoEntry:
+    """Third-party APT repository, written declaratively.
+
+    The installer writes the keyring and a deb822 ``.sources`` file itself, so a
+    manifest never has to run a vendor ``setup_XX.x`` script as root.
+
+    ``provides`` scopes the whole entry to the packages that need it: the repo is
+    only added, and ``removes`` only applied, when one of them is requested. That
+    keeps a repository declaration from touching a host that does not need it.
+    """
+
+    name: str
+    key_url: str = ""
+    key_path: str = ""
+    sources: list[str] = field(default_factory=list)
+    provides: list[str] = field(default_factory=list)
+    removes: list[str] = field(default_factory=list)
+
+
+@dataclass
 class ReleaseEntry:
     name: str
     repo: str
@@ -84,6 +130,9 @@ class Manifest:
             # can still be audited and tested; no code path enumerates them.
             self.path = archive_path(repo, os_name)
         self.data = self._read(self.path)
+        # Fail fast: aptRepos entries write root-owned files, so a malformed
+        # block must stop the run at load time instead of mid-install.
+        self.apt_repos()
 
     @staticmethod
     def _read(path: Path) -> dict:
@@ -152,6 +201,79 @@ class Manifest:
                         else {}
                     ),
                     check=str(raw.get("check") or "").strip(),
+                )
+            )
+        return entries
+
+    def apt_repos(self) -> list[AptRepoEntry]:
+        raw_entries = self.data.get("aptRepos")
+        if raw_entries is None:
+            return []
+        if not isinstance(raw_entries, list):
+            raise ManifestError(
+                t("manifest.apt_repo_invalid", self.path.name, "aptRepos must be a list")
+            )
+
+        entries: list[AptRepoEntry] = []
+        for index, raw in enumerate(raw_entries):
+            label = f"{self.path.name}: aptRepos[{index}]"
+            if not isinstance(raw, dict):
+                raise ManifestError(t("manifest.apt_repo_invalid", label, "entry must be an object"))
+
+            name = str(raw.get("name") or "").strip()
+            if not name:
+                raise ManifestError(t("manifest.apt_repo_invalid", label, "missing name"))
+            if not APT_REPO_NAME.fullmatch(name):
+                raise ManifestError(
+                    t("manifest.apt_repo_invalid", label, f"name {name!r} must match [a-z0-9._-]")
+                )
+            label = f"{self.path.name}: aptRepos[{name}]"
+
+            key_url = str(raw.get("keyUrl") or "").strip()
+            key_path = str(raw.get("keyPath") or "").strip()
+            if bool(key_url) != bool(key_path):
+                raise ManifestError(
+                    t("manifest.apt_repo_invalid", label, "keyUrl and keyPath must be set together")
+                )
+            if key_path and not key_path.startswith(APT_KEYRING_PREFIXES):
+                raise ManifestError(
+                    t(
+                        "manifest.apt_repo_invalid",
+                        label,
+                        f"keyPath must live under {' or '.join(APT_KEYRING_PREFIXES)}",
+                    )
+                )
+
+            raw_sources = raw.get("sources")
+            if isinstance(raw_sources, str):
+                raw_sources = [raw_sources]
+            if not isinstance(raw_sources, list):
+                raise ManifestError(
+                    t("manifest.apt_repo_invalid", label, "sources must be a list of lines")
+                )
+            sources = [str(line) for line in raw_sources if str(line).strip()]
+            if not sources:
+                raise ManifestError(t("manifest.apt_repo_invalid", label, "sources is empty"))
+
+            removes = _package_list(raw.get("removes"), label, "removes")
+            provides = _package_list(raw.get("provides"), label, "provides")
+            if not provides:
+                raise ManifestError(
+                    t(
+                        "manifest.apt_repo_invalid",
+                        label,
+                        "provides is empty; declare which packages this repository is for",
+                    )
+                )
+
+            entries.append(
+                AptRepoEntry(
+                    name=name,
+                    key_url=key_url,
+                    key_path=key_path,
+                    sources=sources,
+                    provides=provides,
+                    removes=removes,
                 )
             )
         return entries

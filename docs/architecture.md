@@ -77,7 +77,7 @@ scripts/main.py
 scripts/lib/runner.py
         │  Per-step confirm ([Y/n/a] or -y), execute, retry / skip / abort, final audit summary
         │
-        ├── installers.py   OS packages, Scoop/winget, fonts, npm globals, skills, login shell
+        ├── installers.py   APT repos/keyrings, OS packages, Scoop/winget, fonts, npm globals, skills, login shell
         └── deploy.py       backup existing targets -> copy files/directories
 ```
 
@@ -113,7 +113,7 @@ Fetch order when cloning or downloading:
 | `scripts/lib/net.py` | Builds proxied GitHub URL candidate lists (always retaining direct upstream as final fallback) and streams downloads |
 | `scripts/lib/runner.py` | Runs steps with interactive confirmation (`[Y/n/a]`, where `a` enables auto-yes for remaining steps) or `-y`, tracks ok/skipped/failed counts, and prints the end-of-run summary |
 | `scripts/lib/deploy.py` | Unlinks legacy symlinks/hard-links, archives existing targets to `~/.dotfiles_backup_*`, and performs real copies |
-| `scripts/lib/installers.py` | Platform-specific installers with resilient failure handling: batch-then-per-package retries (`apt`, `pacman`, `pkg`), `--skip-broken` (`dnf`), benign `UPDATE_NOT_APPLICABLE` handling (`winget`), PATH shim updates (`scoop`), font archive extraction, and login shell setup (`chsh` targeting `SUDO_USER`) |
+| `scripts/lib/installers.py` | Platform-specific installers with resilient failure handling: manifest-declared APT keyring/source writes (`aptRepos`), batch-then-per-package retries (`apt`, `pacman`, `pkg`), `--skip-broken` (`dnf`), benign `UPDATE_NOT_APPLICABLE` handling (`winget`), PATH shim updates (`scoop`), font archive extraction, and login shell setup (`chsh` targeting `SUDO_USER`) |
 | `scripts/lib/context.py` | Immutable/shared run context (`os`, `dry_run`, `yes`, `mirrors`, `repo_dir`) threaded into steps |
 | `scripts/lib/messages.py` | Single-language message catalog verified by `test_messages.py` for 100% key coverage |
 

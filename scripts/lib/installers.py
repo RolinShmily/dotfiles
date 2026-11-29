@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import configparser
 import fnmatch
 import getpass
@@ -21,7 +22,7 @@ from typing import Callable
 from . import net
 from . import platform_info as sysinfo
 from .messages import t
-from .manifest import Manifest, Mirrors, ReleaseEntry, ScriptEntry
+from .manifest import AptRepoEntry, Manifest, Mirrors, ReleaseEntry, ScriptEntry
 
 MAPLE_URL = "https://github.com/subframe7536/maple-font/releases/latest/download/MapleMono-NF-CN.zip"
 
@@ -30,6 +31,14 @@ MAPLE_URL = "https://github.com/subframe7536/maple-font/releases/latest/download
 WINGET_UPDATE_NOT_APPLICABLE = 0x8A15002B
 
 FONT_SUFFIXES = (".ttf", ".otf", ".ttc")
+
+# APT repository layout (Debian/Ubuntu). Declarative entries write here instead of
+# running a vendor setup script, so the only side effect is a keyring and a
+# deb822 source file that `apt-get remove` or a file delete can undo.
+APT_SOURCES_DIR = Path("/etc/apt/sources.list.d")
+PGP_ARMOR_BEGIN = b"-----BEGIN PGP PUBLIC KEY BLOCK-----"
+PGP_ARMOR_END = b"-----END PGP PUBLIC KEY BLOCK-----"
+PGP_ARMOR_HEADER = re.compile(rb"[A-Za-z][A-Za-z0-9-]*:\s")
 
 
 @dataclass(frozen=True)
@@ -132,6 +141,14 @@ def _rpm_missing(packages: list[str]) -> list[str]:
     return missing
 
 
+def _dnf_available(package: str) -> bool:
+    """Whether an enabled repository can supply the package at all."""
+    probe = sysinfo.run(
+        ["dnf", "repoquery", "--available", package], capture=True, check=False
+    )
+    return probe.returncode == 0 and bool((probe.stdout or "").strip())
+
+
 def install_system_packages(os_name: str, package_manager: str, packages: list[str]) -> None:
     if not packages:
         return
@@ -171,6 +188,23 @@ def install_system_packages(os_name: str, package_manager: str, packages: list[s
         missing = _rpm_missing(packages)
         if missing:
             sysinfo.warn(t("pkg.dnf_skipped", ", ".join(missing)))
+            # Replacing something installed is only justified for a package that
+            # exists but cannot be installed next to it (Fedora's `nodejs` stream
+            # selector vs the `nodejsNN-bin` alternative). A name no repository
+            # provides is reported instead of forced.
+            conflicting = [package for package in missing if _dnf_available(package)]
+            unknown = [package for package in missing if package not in conflicting]
+            if unknown:
+                sysinfo.warn(t("pkg.dnf_unknown", ", ".join(unknown)))
+            if conflicting:
+                sysinfo.run(
+                    ["dnf", "install", "-y", "--allowerasing", *conflicting],
+                    sudo=True,
+                    check=False,
+                )
+            missing = _rpm_missing(conflicting) + unknown
+            if missing:
+                sysinfo.warn(t("pkg.dnf_failed", ", ".join(missing)))
         if result.returncode != 0 and len(missing) == len(packages):
             detail = (result.stderr or result.stdout or "").strip()
             raise sysinfo.CommandError(
@@ -190,6 +224,124 @@ def install_system_packages(os_name: str, package_manager: str, packages: list[s
 
 def enable_copr(repo: str) -> None:
     sysinfo.run(["dnf", "copr", "enable", "-y", repo], sudo=True)
+
+
+def _pgp_key_bytes(data: bytes) -> bytes | None:
+    """Binary OpenPGP packets for a downloaded key, or None when unusable.
+
+    Vendors publish ASCII-armored keys and their installers pipe them through
+    `gpg --dearmor`. Decoding the armor here keeps gpg out of the install path
+    and keeps the manifest declarative; binary keys pass through unchanged.
+    """
+    stripped = data.strip()
+    if not stripped:
+        return None
+    if stripped.startswith(PGP_ARMOR_BEGIN):
+        end = stripped.find(PGP_ARMOR_END)
+        if end < 0:
+            return None
+        payload: list[bytes] = []
+        for line in stripped[len(PGP_ARMOR_BEGIN) : end].splitlines():
+            line = line.strip()
+            # Empty separators, armor headers and the CRC-24 line are not payload.
+            if not line or line.startswith(b"=") or PGP_ARMOR_HEADER.match(line):
+                continue
+            payload.append(line)
+        try:
+            stripped = base64.b64decode(b"".join(payload), validate=True)
+        except (binascii.Error, ValueError):
+            return None
+    # A binary OpenPGP key starts with a packet header whose tag bit is set.
+    if not stripped or not stripped[0] & 0x80:
+        return None
+    return stripped
+
+
+def _file_matches(path: Path, content: bytes) -> bool:
+    try:
+        return path.read_bytes() == content
+    except OSError:
+        return False
+
+
+def _dpkg_installed(package: str) -> bool:
+    probe = sysinfo.run(
+        ["dpkg-query", "-W", "-f=${Status}", package], capture=True, check=False
+    )
+    return probe.returncode == 0 and "install ok installed" in (probe.stdout or "")
+
+
+def applicable_apt_repos(
+    entries: list[AptRepoEntry], packages: list[str]
+) -> list[AptRepoEntry]:
+    """Repositories whose declared packages are part of this run.
+
+    Invariant: a repository, and therefore its `removes` list, never touches a
+    host that is not installing one of the packages it provides.
+    """
+    requested = set(packages)
+    return [entry for entry in entries if requested & set(entry.provides)]
+
+
+def enable_apt_repo(
+    package_manager: str, entry: AptRepoEntry, mirrors: Mirrors
+) -> None:
+    """Write one manifest-declared APT keyring and deb822 source file.
+
+    Runs before `install_system_packages` so the `apt-get update` inside it
+    already sees the new archive. `removes` drops distro packages whose files
+    collide with the repository's (Debian's `npm` vs NodeSource's bundled npm).
+    """
+    if package_manager != "apt":
+        sysinfo.info(t("repo.skipped", entry.name, package_manager or "-"))
+        return
+
+    sources_path = APT_SOURCES_DIR / f"{entry.name}.sources"
+    sources_body = ("\n".join(entry.sources) + "\n").encode("utf-8")
+    key_path = Path(entry.key_path) if entry.key_path else None
+
+    if (
+        not sysinfo.DRY_RUN
+        and _file_matches(sources_path, sources_body)
+        and (key_path is None or key_path.is_file())
+    ):
+        sysinfo.info(t("repo.already", entry.name))
+        return
+
+    with tempfile.TemporaryDirectory(prefix="srp-apt-repo-") as tmp:
+        work = Path(tmp)
+        if key_path is not None:
+            download = work / "key.download"
+            net.download(entry.key_url, download, mirrors, timeout=60)
+            if sysinfo.DRY_RUN:
+                staged_key = download
+            else:
+                key_bytes = _pgp_key_bytes(download.read_bytes())
+                if key_bytes is None:
+                    raise sysinfo.CommandError(
+                        t("repo.key_invalid", entry.name, entry.key_url)
+                    )
+                staged_key = work / key_path.name
+                staged_key.write_bytes(key_bytes)
+            sysinfo.run(
+                ["install", "-D", "-m", "0644", str(staged_key), str(key_path)], sudo=True
+            )
+
+        staged_sources = work / sources_path.name
+        staged_sources.write_bytes(sources_body)
+        sysinfo.run(
+            ["install", "-D", "-m", "0644", str(staged_sources), str(sources_path)], sudo=True
+        )
+
+    if sysinfo.DRY_RUN:
+        # Nothing is installed yet in a dry run; plan every removal instead.
+        conflicting = list(entry.removes)
+    else:
+        conflicting = [package for package in entry.removes if _dpkg_installed(package)]
+    if conflicting:
+        sysinfo.info(t("repo.remove", entry.name, ", ".join(conflicting)))
+        sysinfo.run(["apt-get", "remove", "-y", *conflicting], sudo=True, check=False)
+    sysinfo.success(t("repo.done", entry.name))
 
 
 def login_user() -> str:

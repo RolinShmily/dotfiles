@@ -70,6 +70,7 @@ and tests, but no installer, catalog or Worker path enumerates them, and `--os` 
 | :--- | :--- | :--- |
 | `packageManager` | string | Unix: `apt` / `dnf` (`pacman` / `pkg` only in archived profiles) |
 | `packages` | string[] | Unix |
+| `aptRepos` | object[] | Debian |
 | `copr` | string[] | Fedora |
 | `fonts` | string[] | All |
 | `npmGlobals` | string[] | All |
@@ -80,14 +81,55 @@ and tests, but no installer, catalog or Worker path enumerates them, and `--os` 
 | `wingetPackages` | string[] | Windows |
 | `scoopPackages` | string[] | Windows |
 
+### APT repositories
+
+`aptRepos` declares third-party archives declaratively: the installer downloads the signing key,
+converts ASCII armor to a binary keyring itself, and writes a deb822 `.sources` file. No vendor
+`setup_XX.x` script runs as root, and the whole change is two files under `/etc` that a delete
+reverts.
+
+| Field | Required | Meaning |
+| :--- | :--- | :--- |
+| `name` | yes | File stem under `/etc/apt/sources.list.d`; must match `[a-z0-9._-]` |
+| `sources` | yes | Lines written verbatim to `<name>.sources` (deb822 format) |
+| `keyUrl` | with `keyPath` | Signing key URL; ASCII armor is decoded, so `gpg` is not required |
+| `keyPath` | with `keyUrl` | Keyring destination; must live under `/usr/share/keyrings/` or `/etc/apt/keyrings/` |
+| `provides` | yes | Packages this archive is for; the entry (and its `removes`) applies only when one of them is part of the run |
+| `removes` | no | Installed distro packages removed first, for file collisions with this archive's packages |
+
+Repositories are written **before** the `packages` step, so the `apt-get update` inside that step
+already sees the new archive. `provides` is the scope guard: `--apps pkg:zsh` neither adds the archive
+nor removes anything, while `--apps pkg:nodejs` does both. Re-running with both files unchanged logs
+`already configured` and skips them; on non-`apt` profiles the step is a no-op. Entries are validated
+at manifest load, so a malformed block fails the run instead of writing root-owned files mid-install.
+
+`removes` is conflict-driven, never tidying: a package is dropped only if it is installed *and* its
+files collide with the archive's. The generated deb822 file plus keyring are the only persisted
+state, and deleting them reverts the change.
+
+`manifest/debian.json` uses this for Node.js: Debian 13 ships Node 20.19.2 while `pi` requires
+`>=22.19.0`, so the `nodesource` entry points at `node_24.x` and `removes: ["npm"]` drops Debian's
+separate `npm`, whose `/usr/bin/npm` would collide with the npm bundled in NodeSource's `nodejs`.
+
+Fedora needs no third-party archive: current releases carry versioned packages, so
+`manifest/fedora.json` pins `nodejs24-bin` + `nodejs24-npm` + `nodejs24-npm-bin`. `npm` is not a package
+name there at all (it comes from `nodejs*-npm`), and the `-bin` packages are the RPM
+alternatives that own `/usr/bin/node` and `/usr/bin/npm`, so installing them switches the host to
+node-24 / npm 11. A host that still carries Fedora's `nodejs` / `nodejs-npm` stream selectors
+conflicts with those alternatives on purpose, which is why the `dnf` branch retries whatever is still
+missing with `--allowerasing`: the selectors get replaced instead of silently leaving the host on the
+old stream.
+
 ### Package order
 
 Unix `packages` arrays are ordered dependency-first because failed batch installs fall back entry by
-entry in manifest order (per-package retry for `apt`/`pacman`/`pkg`, `--skip-broken` for `dnf`):
+entry in manifest order (per-package retry for `apt`/`pacman`/`pkg`, `--skip-broken` for `dnf`,
+then a `--allowerasing` retry for whatever `dnf` still did not install):
 
 1. Base toolchain and network primitives: `git`, `curl`, `unzip`, `file`, `base-devel`/`clang`/`make`.
 2. Shell and plugins: `zsh`, then `zsh-autosuggestions` and `zsh-syntax-highlighting`.
-3. Runtimes and package managers: `python3`, `python3-pip` before `pipx`, `nodejs` before `npm`, `uv`.
+3. Runtimes and package managers: `python3`, `python3-pip` before `pipx`, `nodejs` (or the pinned
+   `nodejs24-bin` / `nodejs24-npm` / `nodejs24-npm-bin` set) before any `npm` global, `uv`.
 4. CLI tools: `ripgrep`, `fd`, `bat`, `eza`, `zoxide`, `fzf`, `jq`, `gh`, `lazygit`, …
 5. Media and archive tools: `ImageMagick`, `poppler`, `ffmpeg`, `sox`, `chafa`, `mediainfo`,
    `7zip`, `unar`, `exiftool`.

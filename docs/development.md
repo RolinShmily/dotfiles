@@ -102,6 +102,7 @@ All unit tests run completely offline:
 - `scripts/tests/` exercises catalog generation, manifest loading, message key coverage, mirror
   resolution, proxy scheme detection, interactive startup menu & step confirmation (`test_runner.py`),
   standalone script installers (`test_scripts.py`), GitHub release package installers (`test_releases.py`),
+  manifest-declared APT repositories and OpenPGP dearmoring (`test_apt_repos.py`),
   Windows shim resolution (`test_run.py`), and
   package manager fallbacks (`dnf`, `pacman`, `apt`, `pkg`, `winget`, `scoop`, fonts, login shell).
 - `worker/test.mjs` mocks the `ASSETS` binding and upstream script fetch to test routing, User-Agent
@@ -235,6 +236,50 @@ For Linux desktop apps distributed as GitHub Release `.rpm` / `.deb` assets, dec
 ```
 
 It appears automatically under `release:<name>` after regenerating `worker/public/catalog.json`.
+
+### Adding an APT repository
+
+When a Debian/Ubuntu release packages a tool too old to be usable, declare the upstream archive
+instead of piling on a vendor install script:
+
+```json
+{
+  "aptRepos": [
+    {
+      "name": "nodesource",
+      "keyUrl": "https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key",
+      "keyPath": "/usr/share/keyrings/nodesource.gpg",
+      "provides": ["nodejs"],
+      "sources": [
+        "Types: deb",
+        "URIs: https://deb.nodesource.com/node_24.x",
+        "Suites: nodistro",
+        "Components: main",
+        "Signed-By: /usr/share/keyrings/nodesource.gpg"
+      ],
+      "removes": ["npm"]
+    }
+  ]
+}
+```
+
+- `sources` is written verbatim to `/etc/apt/sources.list.d/<name>.sources`; keep it deb822 or a
+  one-line `deb [signed-by=...] ...` stanza.
+- The key is downloaded with the active mirror/proxy profile and dearmored in-process, so `gpg` is
+  never needed. Anything that is not an OpenPGP key (for example a mirror's HTML error page) aborts
+  the step before the source file is written.
+- `provides` is required and is the scope guard: the archive is added, and `removes` applied, only
+  when one of these packages is part of the run. Declaring it keeps an unrelated selection
+  (`--apps pkg:zsh`) from touching a host that does not need the archive.
+- `removes` runs `apt-get remove` only for packages that are **actually installed** *and* whose files
+  collide with the archive's (Debian `npm` vs NodeSource's bundled npm). It is not a cleanup hook:
+  never list a package there merely because the archive supersedes it.
+- Verify locally with `--dry-run`, then on the target with `apt-cache policy <package>` after one
+  `apt-get update`; the step is idempotent, so re-running is safe.
+
+Keep the manifest package list in sync with what the archive provides: a repository that bundles a
+tool makes the distro's separate package both redundant and a file conflict. Remove the distro entry
+from `packages` rather than adding a runtime removal for it.
 
 ### Retiring a profile
 
