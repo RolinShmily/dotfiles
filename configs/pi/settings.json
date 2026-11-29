@@ -11,7 +11,7 @@
       "extensions": [
         "ask-u-questions/index.ts",
         "continue-signal/index.ts",
-        "magpie-lan/index.ts",
+        "magpie-gateway/index.ts",
         "image-generate/index.ts",
         "prompt-snipaste/index.ts",
         "srp-theme/index.ts",
