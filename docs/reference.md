@@ -190,8 +190,9 @@ Windows and Fedora (next to `script:herdr-app`). Deploying a single file avoids 
 `~/.config/herdr-app/` as a directory, which holds Herdr's runtime socket, state files, and shipped
 mods. Rather than vendoring third-party mods or freezing a cloned `layouts/custom.json`, the recipe
 instructs a Herdr agent to install `better-sidebar`, `better-files`, `better-changes`, and optional
-`better-icons` from `munza/herdr-mods`, clone the installed release's shipped `main` layout to
-`custom`, apply the three block replacements, and leave `settings.json` and `keys.json` untouched.
+`better-icons` from `munza/herdr-mods`, plus `sftp` from `RolinShmily/herdr-sftp`, clone the
+installed release's shipped `main` layout to `custom`, wire the sidebar and right-panel switcher
+plus `sftp` child, and leave `settings.json` and `keys.json` untouched.
 
 ### Script entry
 

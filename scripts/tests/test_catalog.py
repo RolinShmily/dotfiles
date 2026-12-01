@@ -197,10 +197,14 @@ class HerdrAppConfigTests(unittest.TestCase):
         recipe = (REPO_DIR / "configs" / "herdr-app" / "RECIPE.md").read_text(encoding="utf-8")
         for token in (
             "munza/herdr-mods",
+            "RolinShmily/herdr-sftp",
             "better-sidebar",
             "better-files",
             "better-changes",
             "better-icons",
+            "mods/sftp",
+            "panel-tabs",
+            "switcher",
             "layout.clone",
             "layout.switch",
         ):
