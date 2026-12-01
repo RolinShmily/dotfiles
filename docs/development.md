@@ -85,6 +85,7 @@ python scripts/main.py --help > /dev/null
 python scripts/main.py --catalog --os debian > /dev/null
 python scripts/main.py -c -y --os debian --dry-run > /dev/null
 python scripts/main.py -y --os debian --dry-run > /dev/null
+python scripts/main.py -y --os fedora --dry-run > /dev/null
 python scripts/main.py -y --os windows --dry-run > /dev/null
 sh -n install.sh
 node --check worker/index.js

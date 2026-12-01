@@ -40,9 +40,10 @@ jobs:
       - name: CLI smoke tests
         run: |
           python scripts/main.py --help > /dev/null
-          python scripts/main.py --catalog --os arch > /dev/null
-          python scripts/main.py -c -y --os arch --dry-run > /dev/null
-          python scripts/main.py -y --os arch --dry-run > /dev/null
+          python scripts/main.py --catalog --os debian > /dev/null
+          python scripts/main.py -c -y --os debian --dry-run > /dev/null
+          python scripts/main.py -y --os debian --dry-run > /dev/null
+          python scripts/main.py -y --os fedora --dry-run > /dev/null
           python scripts/main.py -y --os windows --dry-run > /dev/null
 
       - name: Shell syntax
