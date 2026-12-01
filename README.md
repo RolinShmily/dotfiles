@@ -7,7 +7,7 @@ Cross-platform dotfiles with a single Python installer for **Debian / Ubuntu**, 
 ## What it does
 
 - **Installs packages & fonts**: uses your OS package manager (`apt`, `dnf`, `winget`, `scoop`) and installs terminal/UI fonts (`Maple Mono NF CN`, `Inter`, `Source Han Sans SC`).
-- **Deploys configs cleanly**: copies ready-to-use configs (`zsh`, `powershell`, `vim`, `tmux`, `zellij`, `yazi`, `btop`, `fastfetch`, `code`, `pi`, `claude`, `codex`, `agy`, `nvim`) into `$HOME`. Existing files are backed up to `~/.dotfiles_backup_*` first, and deployed files do not depend on keeping the repo around.
+- **Deploys configs cleanly**: copies ready-to-use configs (`zsh`, `powershell`, `vim`, `tmux`, `zellij`, `yazi`, `btop`, `fastfetch`, `code`, `pi`, `claude`, `codex`, `agy`, `nvim`, `herdr-app`) into `$HOME`. Existing files are backed up to `~/.dotfiles_backup_*` first, and deployed files do not depend on keeping the repo around.
 - **Selective & mirror-friendly**: install everything or pick only specific apps/configs, with built-in mirror presets (`--mirror cn`) and proxy support (`--proxy`).
 - **Pinned runtimes where distros lag**: Debian installs Node.js 24 LTS from a manifest-declared NodeSource archive (`aptRepos` writes a keyring plus a deb822 source file, never a vendor script as root) and Fedora pins `nodejs24-bin`, so `pi` keeps starting when the distro's own Node is a major version behind.
 

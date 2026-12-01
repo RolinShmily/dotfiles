@@ -183,6 +183,16 @@ versions on Debian, Fedora and Windows can be pinned together.
 Targets: `%LOCALAPPDATA%/nvim` on Windows, `~/.config/nvim` elsewhere. Plugin data lives under
 `stdpath("data")`, so redeploying the config directory only resets `lazy-lock.json`.
 
+#### Herdr Desktop recipe
+
+`configs/herdr-app/RECIPE.md` deploys as a single file to `~/.config/herdr-app/RECIPE.md` on
+Windows and Fedora (next to `script:herdr-app`). Deploying a single file avoids replacing
+`~/.config/herdr-app/` as a directory, which holds Herdr's runtime socket, state files, and shipped
+mods. Rather than vendoring third-party mods or freezing a cloned `layouts/custom.json`, the recipe
+instructs a Herdr agent to install `better-sidebar`, `better-files`, `better-changes`, and optional
+`better-icons` from `munza/herdr-mods`, clone the installed release's shipped `main` layout to
+`custom`, apply the three block replacements, and leave `settings.json` and `keys.json` untouched.
+
 ### Script entry
 
 Declared in `scripts` for tools installed via official upstream scripts (for example `herdr-core`, `herdr-app`, `agy`, `tailscale`, and `magpie`):

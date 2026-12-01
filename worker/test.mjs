@@ -89,7 +89,13 @@ for (const osName of ["windows", "fedora"]) {
   assert.ok(!ids.includes("winget:Paseo.Paseo"), `${osName} should not include winget:Paseo.Paseo`);
   assert.ok(!ids.includes("npm:@getpaseo/cli"), `${osName} should not include npm:@getpaseo/cli`);
   assert.ok(!ids.includes("release:paseo"), `${osName} should not include release:paseo`);
+  const configIds = catalog.catalogs[osName].configs.map((cfg) => cfg.id);
+  assert.ok(configIds.includes("herdr-app"), `${osName} missing herdr-app config`);
 }
+assert.ok(
+  !catalog.catalogs.debian.configs.some((cfg) => cfg.id === "herdr-app"),
+  "debian should not include herdr-app config",
+);
 assert.ok(
   catalog.catalogs.debian.apps.some((app) => app.id === "script:herdr-core"),
   "debian missing script:herdr-core",

@@ -173,6 +173,40 @@ class NeovimConfigTests(unittest.TestCase):
             self.assertIn("return {", body, spec)
 
 
+class HerdrAppConfigTests(unittest.TestCase):
+    """Windows and Fedora deploy the single-file Herdr Desktop recipe next to the app."""
+
+    def test_windows_and_fedora_deploy_herdr_app_recipe(self) -> None:
+        for os_name in ("windows", "fedora"):
+            data = manifest.Manifest(REPO_DIR, os_name)
+            entries = {entry.name: entry for entry in data.configs()}
+            self.assertIn("herdr-app", entries, os_name)
+            self.assertEqual(entries["herdr-app"].source, "configs/herdr-app/RECIPE.md")
+            self.assertEqual(entries["herdr-app"].targets, ["~/.config/herdr-app/RECIPE.md"])
+            self.assertFalse(entries["herdr-app"].if_missing)
+
+            ids = {cfg["id"] for cfg in catalog.build_catalog(data, manifest.Mirrors())["configs"]}
+            self.assertIn("herdr-app", ids, os_name)
+
+        debian_entries = {
+            entry.name for entry in manifest.Manifest(REPO_DIR, "debian").configs()
+        }
+        self.assertNotIn("herdr-app", debian_entries)
+
+    def test_herdr_app_recipe_references_mods_and_layout_steps(self) -> None:
+        recipe = (REPO_DIR / "configs" / "herdr-app" / "RECIPE.md").read_text(encoding="utf-8")
+        for token in (
+            "munza/herdr-mods",
+            "better-sidebar",
+            "better-files",
+            "better-changes",
+            "better-icons",
+            "layout.clone",
+            "layout.switch",
+        ):
+            self.assertIn(token, recipe)
+
+
 class CatalogTests(unittest.TestCase):
     def test_all_profiles_build(self) -> None:
         mirrors = manifest.load_mirrors(REPO_DIR)

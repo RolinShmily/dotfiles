@@ -146,6 +146,11 @@
       "name": "agy",
       "source": "configs/agy/settings.json",
       "target": "~/.gemini/antigravity-cli/settings.json"
+    },
+    {
+      "name": "herdr-app",
+      "source": "configs/herdr-app/RECIPE.md",
+      "target": "~/.config/herdr-app/RECIPE.md"
     }
   ]
 }

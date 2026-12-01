@@ -39,6 +39,7 @@ There are no OS-specific package lists hidden inside the CLI or Worker.
 │   ├── code/                    # VS Code settings, custom CSS, artwork
 │   ├── codex/                   # Codex config.toml (no approvals, full-access sandbox)
 │   ├── fastfetch/               # fastfetch JSONC config
+│   ├── herdr-app/               # Herdr Desktop agent-applied layout & mod recipe (RECIPE.md)
 │   ├── nvim/                    # Neovim init.lua + lazy plugin specs (layered on configs/vim/vimrc)
 │   ├── pi/                      # Pi agent AGENTS.md, keybindings, settings
 │   ├── powershell/              # PowerShell profile.ps1

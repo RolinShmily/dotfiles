@@ -661,6 +661,10 @@
         {
           "id": "agy",
           "label": "agy"
+        },
+        {
+          "id": "herdr-app",
+          "label": "herdr-app"
         }
       ],
       "mirrors": {
@@ -1024,6 +1028,10 @@
         {
           "id": "agy",
           "label": "agy"
+        },
+        {
+          "id": "herdr-app",
+          "label": "herdr-app"
         }
       ],
       "mirrors": {
