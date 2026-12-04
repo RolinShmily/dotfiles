@@ -83,7 +83,11 @@ When updating an already-installed mod, preserve any existing `settings` block i
      }
      ```
 
-## 3. Verify & Activate
+3. Undo the two things the clone inherits that would hide or duplicate the panel:
+   - **Unhide `panel`**: shipped `main` carries `"hidden": true` on `panel`. Remove that field (keep `size`, `min`, `max`, `gap`), otherwise the panel and its `Files | Changes | SFTP` switcher stay invisible on first switch and the recipe cannot be verified.
+   - **Remove the auto-docked `better-changes` copy**: the first time Herdr sees a mod folder whose `mod.json` declares `"place": "right"` (as `better-changes` does), it docks one extra copy into the shown layout as a root-level sibling of `sidebar` / `work`, with a random id and no props. Delete that root-level block; the `panel-body` → `changes` block wired above is the only copy the recipe wants. Removing it is safe because `seen.json` then records the mod and Herdr stops re-docking it.
+
+## 4. Verify & Activate
 
 Validate every installed mod before switching:
 
@@ -102,4 +106,4 @@ herdr-app do layout.switch '{"name":"custom"}'
 herdr-app status
 ```
 
-Done when `herdr-app status` reports `"layout": "custom"` and `"errors": []`.
+Done when `herdr-app status` reports `"layout": "custom"` and `"errors": []`, and the screenshot shows one sidebar (Spaces/Agents in one block) and one right panel with the `Files | Changes | SFTP` switcher.

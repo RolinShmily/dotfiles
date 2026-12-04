@@ -192,7 +192,8 @@ mods. Rather than vendoring third-party mods or freezing a cloned `layouts/custo
 instructs a Herdr agent to install `better-sidebar`, `better-files`, `better-changes`, and optional
 `better-icons` from `munza/herdr-mods`, plus `sftp` from `RolinShmily/herdr-sftp`, clone the
 installed release's shipped `main` layout to `custom`, wire the sidebar and right-panel switcher
-plus `sftp` child, and leave `settings.json` and `keys.json` untouched.
+plus `sftp` child, drop `main`'s `panel.hidden: true` and the extra root-level `better-changes` block
+the first-seen mod docking adds, and leave `settings.json` and `keys.json` untouched.
 
 ### Script entry
 
